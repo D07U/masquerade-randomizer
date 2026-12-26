@@ -1,0 +1,9 @@
+{
+  "name": "Masquerade Randomizer",
+  "short_name": "Masquerade",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#121212",
+  "theme_color": "#1f1b24",
+  "icons": []
+}
