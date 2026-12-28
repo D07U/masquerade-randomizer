@@ -1,195 +1,130 @@
 {
   "meta": {
     "series": "Masquerade",
-    "version": "1.0-cleaned",
-    "explore_shared_weight": 1.0,
-    "notes": "Magic Mirror shares physical_card_id=phys_magic_mirror so both set rules work while preventing duplicate physical pick."
+    "version": "3.0-single-mirror",
+    "promo_dracula_tag": "promo_dracula",
+    "notes": "Single source of truth. Magic Mirror kept as notm_mirror (set: mummy, tier: advance, tags: ['promo_dracula'])."
   },
   "characters": [
     {
       "id": "dfnb_boogie",
-      "physical_card_id": "dfnb_boogie",
       "name": "Boogie Monster",
       "set": "dracula",
       "tier": "base",
-      "is_masked": false,
-      "archetype": null,
       "tags": []
     },
     {
       "id": "dfnb_dracula",
-      "physical_card_id": "dfnb_dracula",
       "name": "Dracula",
       "set": "dracula",
       "tier": "base",
-      "is_masked": false,
-      "archetype": null,
       "tags": []
     },
     {
       "id": "dfnb_ghost",
-      "physical_card_id": "dfnb_ghost",
       "name": "The Ghost",
       "set": "dracula",
       "tier": "base",
-      "is_masked": false,
-      "archetype": null,
       "tags": []
     },
     {
       "id": "dfnb_jekyll",
-      "physical_card_id": "dfnb_jekyll",
       "name": "Dr. Jekyll",
       "set": "dracula",
       "tier": "base",
-      "is_masked": false,
-      "archetype": null,
       "tags": []
     },
     {
       "id": "dfnb_swamp",
-      "physical_card_id": "dfnb_swamp",
       "name": "The Swamp Creature",
       "set": "dracula",
       "tier": "base",
-      "is_masked": false,
-      "archetype": null,
       "tags": []
     },
     {
       "id": "dfnb_trickster",
-      "physical_card_id": "dfnb_trickster",
       "name": "Trickster",
       "set": "dracula",
       "tier": "base",
-      "is_masked": false,
-      "archetype": null,
       "tags": []
     },
     {
       "id": "dfnb_vanhelsing",
-      "physical_card_id": "dfnb_vanhelsing",
       "name": "Van Helsing",
       "set": "dracula",
       "tier": "base",
-      "is_masked": false,
-      "archetype": null,
       "tags": []
     },
     {
       "id": "dfnb_alucard",
-      "physical_card_id": "dfnb_alucard",
       "name": "Alucard",
       "set": "dracula",
       "tier": "advance",
-      "is_masked": false,
-      "archetype": null,
       "tags": []
     },
     {
       "id": "dfnb_witch",
-      "physical_card_id": "dfnb_witch",
       "name": "The Witch",
       "set": "dracula",
       "tier": "advance",
-      "is_masked": false,
-      "archetype": null,
       "tags": []
     },
     {
       "id": "dfnb_zombie",
-      "physical_card_id": "dfnb_zombie",
       "name": "Zombie",
       "set": "dracula",
       "tier": "advance",
-      "is_masked": false,
-      "archetype": null,
       "tags": []
     },
     {
       "id": "dfnb_bride",
-      "physical_card_id": "dfnb_bride",
       "name": "The Bride of Dracula",
       "set": "dracula",
       "tier": "promo",
-      "is_masked": false,
-      "archetype": null,
       "tags": []
     },
     {
       "id": "dfnb_captain",
-      "physical_card_id": "dfnb_captain",
       "name": "Captain Bluebeard",
       "set": "dracula",
       "tier": "promo",
-      "is_masked": false,
-      "archetype": null,
       "tags": []
     },
     {
-      "id": "dfnb_mirror",
-      "physical_card_id": "phys_magic_mirror",
-      "name": "Magic Mirror",
-      "set": "dracula",
-      "tier": "promo",
-      "is_masked": false,
-      "archetype": null,
-      "tags": [
-        "shared_physical_card"
-      ]
-    },
-    {
       "id": "notm_archeologist",
-      "physical_card_id": "notm_archeologist",
       "name": "The Archeologist",
       "set": "mummy",
       "tier": "base",
-      "is_masked": false,
-      "archetype": null,
       "tags": []
     },
     {
       "id": "notm_cat",
-      "physical_card_id": "notm_cat",
       "name": "Cat Burglar",
       "set": "mummy",
       "tier": "base",
-      "is_masked": false,
-      "archetype": null,
-      "tags": [
-        "hunting_environment_req"
-      ]
+      "tags": []
     },
     {
       "id": "notm_gargoyle",
-      "physical_card_id": "notm_gargoyle",
       "name": "Gargoyle",
       "set": "mummy",
       "tier": "base",
-      "is_masked": false,
-      "archetype": null,
       "tags": []
     },
     {
       "id": "notm_anubis",
-      "physical_card_id": "notm_anubis",
       "name": "Statue of Anubis",
       "set": "mummy",
       "tier": "base",
-      "is_masked": true,
-      "archetype": null,
       "tags": [
         "masked"
       ]
     },
     {
       "id": "notm_mum_female",
-      "physical_card_id": "notm_mum_female",
       "name": "The Mummy (Female)",
       "set": "mummy",
       "tier": "base",
-      "is_masked": true,
-      "archetype": "mummy_boss",
       "tags": [
         "masked",
         "mummy_boss"
@@ -197,72 +132,54 @@
     },
     {
       "id": "notm_sarcophagus",
-      "physical_card_id": "notm_sarcophagus",
       "name": "Sarcophagus",
       "set": "mummy",
       "tier": "base",
-      "is_masked": true,
-      "archetype": null,
       "tags": [
         "masked"
       ]
     },
     {
       "id": "notm_sasquatch",
-      "physical_card_id": "notm_sasquatch",
       "name": "Sasquatch",
       "set": "mummy",
       "tier": "base",
-      "is_masked": true,
-      "archetype": null,
       "tags": [
         "masked"
       ]
     },
     {
       "id": "notm_phantom",
-      "physical_card_id": "notm_phantom",
       "name": "Phantom of the Museum",
       "set": "mummy",
       "tier": "advance",
-      "is_masked": true,
-      "archetype": null,
       "tags": [
         "masked"
       ]
     },
     {
       "id": "notm_picture",
-      "physical_card_id": "notm_picture",
       "name": "Picture of Dorian Gray",
       "set": "mummy",
       "tier": "advance",
-      "is_masked": true,
-      "archetype": null,
       "tags": [
         "masked"
       ]
     },
     {
       "id": "notm_mirror",
-      "physical_card_id": "phys_magic_mirror",
       "name": "Magic Mirror",
       "set": "mummy",
       "tier": "advance",
-      "is_masked": false,
-      "archetype": null,
       "tags": [
-        "shared_physical_card"
+        "promo_dracula"
       ]
     },
     {
       "id": "notm_mum_male",
-      "physical_card_id": "notm_mum_male",
       "name": "The Mummy (Male)",
       "set": "mummy",
       "tier": "promo",
-      "is_masked": true,
-      "archetype": "mummy_boss",
       "tags": [
         "masked",
         "mummy_boss"
@@ -270,44 +187,32 @@
     },
     {
       "id": "notm_dodo",
-      "physical_card_id": "notm_dodo",
       "name": "Dodo",
       "set": "mummy",
       "tier": "promo",
-      "is_masked": true,
-      "archetype": null,
       "tags": [
         "masked"
       ]
     },
     {
       "id": "notm_monkeys",
-      "physical_card_id": "notm_monkeys",
       "name": "3 Monkeys",
       "set": "mummy",
       "tier": "promo",
-      "is_masked": false,
-      "archetype": null,
       "tags": []
     },
     {
       "id": "notm_sphinx",
-      "physical_card_id": "notm_sphinx",
       "name": "Sphinx",
       "set": "mummy",
       "tier": "promo",
-      "is_masked": false,
-      "archetype": null,
       "tags": []
     },
     {
       "id": "notm_wadjit",
-      "physical_card_id": "notm_wadjit",
       "name": "Wadjit",
       "set": "mummy",
       "tier": "promo",
-      "is_masked": false,
-      "archetype": null,
       "tags": []
     }
   ],
@@ -320,7 +225,7 @@
         "notm_mum_female",
         "notm_mum_male"
       ],
-      "note": "Có Archeologist thì phải có Mummy (ưu tiên Female hoặc bất kỳ Mummy boss)"
+      "note": "Có Archeologist thì phải có Mummy (bất kỳ Mummy boss nào)"
     },
     {
       "source_id": "dfnb_vanhelsing",
@@ -349,7 +254,7 @@
       "rule_id": "cap_mummy",
       "trigger_type": "ALWAYS",
       "trigger_value": "*",
-      "target_group": "archetype:mummy_boss",
+      "target_group": "tag:mummy_boss",
       "min_count": 0,
       "max_count": 1,
       "scope": "deck",
@@ -358,22 +263,22 @@
     {
       "rule_id": "masked_pair",
       "trigger_type": "GROUP_MIN",
-      "trigger_value": "masked>=1",
-      "target_group": "masked",
+      "trigger_value": "tag:masked>=1",
+      "target_group": "tag:masked",
       "min_count": 2,
       "max_count": null,
       "scope": "deck",
-      "note": "Có >=1 khách giấu mặt thì tổng khách giấu mặt >=2 (nếu không bị burglar_masked nâng lên 3)"
+      "note": "Có >=1 khách giấu mặt thì tổng khách giấu mặt >=2"
     },
     {
       "rule_id": "burglar_masked",
       "trigger_type": "ANY_ID",
-      "trigger_value": "notm_cat,notm_mirror,dfnb_mirror",
-      "target_group": "masked",
+      "trigger_value": "notm_cat,notm_mirror",
+      "target_group": "tag:masked",
       "min_count": 3,
       "max_count": null,
       "scope": "deck",
-      "note": "Nếu có Cat Burglar (notm_cat) hoặc Magic Mirror (dfnb_mirror / notm_mirror), ván phải có ít nhất 3 nhân vật có is_masked = true"
+      "note": "Nếu có Cat Burglar (notm_cat) hoặc Magic Mirror (notm_mirror), ván phải có >=3 nhân vật mang tag 'masked'"
     },
     {
       "rule_id": "mummy_dance",
@@ -384,16 +289,6 @@
       "max_count": 1,
       "scope": "game_meta",
       "note": "Có lá thuộc bộ Mummy thì bật luật khiêu vũ"
-    },
-    {
-      "rule_id": "unique_physical_mirror",
-      "trigger_type": "PHYSICAL_CARD_CAP",
-      "trigger_value": "phys_magic_mirror",
-      "target_group": "physical_card:phys_magic_mirror",
-      "min_count": 0,
-      "max_count": 1,
-      "scope": "deck",
-      "note": "Bộ craft chỉ có 1 lá Magic Mirror vật lý: không thể bốc cả dfnb_mirror và notm_mirror cùng ván"
     }
   ]
 }
