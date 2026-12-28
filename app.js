@@ -606,6 +606,18 @@ function bindEvents() {
     btn.classList.add('tap-fx');
   });
 
+document.addEventListener('contextmenu', (e) => {
+  if (e.target.closest('.app')) {
+    e.preventDefault();
+  }
+});
+
+document.addEventListener('dragstart', (e) => {
+  if (e.target.closest('.app img, .char-tile, .match-card, .brand-logo')) {
+    e.preventDefault();
+  }
+});
+
   document.querySelectorAll('.bin-btn[data-filter]').forEach((btn) => {
     btn.addEventListener('click', () => toggleFilterButton(btn.dataset.filter));
   });

@@ -539,3 +539,19 @@ html, body {
   color: var(--muted);
   font-style: italic;
 }
+
+.app,
+.app img,
+.char-tile,
+.match-card,
+.brand-logo {
+  -webkit-touch-callout: none; /* iOS Safari: tắt menu ấn đè */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  user-drag: none;
+}
+
+.app img {
+  pointer-events: none; /* Click/tap xuyên qua ảnh xuống nút cha */
+}
