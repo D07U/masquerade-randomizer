@@ -288,7 +288,7 @@
       "min_count": 1,
       "max_count": 1,
       "scope": "game_meta",
-      "note": "Có lá thuộc bộ Mummy thì bật luật khiêu vũ"
+      "note": "Bật luật khiêu vũ của Night of the Mummy khi có lá set này."
     }
   ]
 }
