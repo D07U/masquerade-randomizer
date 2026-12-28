@@ -1,13 +1,13 @@
 import { loadMasqueradeData, validateDeck } from './engine.js';
 
-// Đổi thành false khi xuất bản cộng đồng để ẩn hoàn toàn Scene #3 Debug
 const DEBUG_ENABLED = true;
 
 const PLAYTIME_KEY = 'masquerade_playtime_v2';
 const SETTINGS_KEY = 'masquerade_settings_v2';
+const MIRROR_ID = 'notm_mirror';
+const MIRROR_GROUP_KEYS = ['dracula:promo', 'mummy:advance', 'tier:promo'];
 
-// Từ điển dịch thủ công theo văn phong của bạn — sửa trực tiếp tại đây
-const I18N = {
+const FALLBACK_I18N = {
   vi: {
     app_title: 'Masquerade Randomizer',
     brand: '🎭 Masquerade',
@@ -28,6 +28,14 @@ const I18N = {
     btn_new_match: 'VÁN MỚI!',
     btn_reroll: 'CHỌN LẠI',
     loading_match: 'Đang chọn dàn khách...',
+    guest_word: 'VỊ KHÁCH',
+    in_pool_word: 'TRONG',
+    char_word: 'NHÂN VẬT',
+    players_word: 'NGƯỜI CHƠI',
+    dance_word: 'KHIÊU VŨ',
+    dance_social: 'XÃ GIAO',
+    dance_private: 'RIÊNG TƯ',
+    masked_word: 'GIẤU MẶT',
     debug_title: '🛠️ Debug Playtime',
     btn_close: '← ĐÓNG',
     btn_clear_pt: 'Xóa playtime',
@@ -64,6 +72,14 @@ const I18N = {
     btn_new_match: 'NEW MATCH!',
     btn_reroll: 'REROLL',
     loading_match: 'Picking the guest list...',
+    guest_word: 'GUESTS',
+    in_pool_word: 'IN',
+    char_word: 'CHARACTERS',
+    players_word: 'PLAYERS',
+    dance_word: 'DANCE',
+    dance_social: 'SOCIAL',
+    dance_private: 'PRIVATE',
+    masked_word: 'MASKED',
     debug_title: '🛠️ Debug Playtime',
     btn_close: '← CLOSE',
     btn_clear_pt: 'Clear playtime',
@@ -82,6 +98,11 @@ const I18N = {
   }
 };
 
+const I18N = {
+  vi: { ...FALLBACK_I18N.vi },
+  en: { ...FALLBACK_I18N.en }
+};
+
 const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 function shuffle(arr) {
@@ -93,18 +114,21 @@ function shuffle(arr) {
   return copy;
 }
 
-// Quy đổi số người chơi (4-8) -> số khách: 4-5: 6, 6: 7, 7: 8, 8: 9
+// 4: 6 | 5-6: 7 | 7: 8 | 8: 9
 function guestCountForPlayers(playerCount) {
-  const clamped = Math.max(4, Math.min(8, Number(playerCount) || 7));
-  if (clamped <= 5) return 6;
-  return clamped + 2;
+  const p = Math.max(4, Math.min(8, Number(playerCount) || 7));
+  if (p === 4) return 6;
+  if (p === 5 || p === 6) return 7;
+  if (p === 7) return 8;
+  return 9;
 }
 
 const state = {
   data: null,
   orderedChars: [],
   selectedIds: new Set(),
-  manualThumbOverrideIds: new Set(),
+  mirrorGroupOwners: new Set(),
+  mirrorManualOff: false,
   customManual: false,
   mode: 'random',
   playerCount: 7,
@@ -116,9 +140,22 @@ const state = {
   swStatusKey: 'offline_check'
 };
 
+async function loadLocaleFiles() {
+  const [viMod, enMod] = await Promise.allSettled([
+    import('./local_vie.js'),
+    import('./local_eng.js')
+  ]);
+  if (viMod.status === 'fulfilled' && viMod.value?.default) {
+    I18N.vi = { ...FALLBACK_I18N.vi, ...viMod.value.default };
+  }
+  if (enMod.status === 'fulfilled' && enMod.value?.default) {
+    I18N.en = { ...FALLBACK_I18N.en, ...enMod.value.default };
+  }
+}
+
 function t(key, vars = {}) {
   const lang = state.settings.lang || 'vi';
-  let str = I18N[lang]?.[key] ?? I18N.vi[key] ?? key;
+  let str = I18N[lang]?.[key] ?? FALLBACK_I18N.vi[key] ?? key;
   for (const [k, v] of Object.entries(vars)) {
     str = str.replaceAll(`{${k}}`, String(v));
   }
@@ -128,8 +165,7 @@ function t(key, vars = {}) {
 function applyLanguage() {
   document.documentElement.lang = state.settings.lang || 'vi';
   document.querySelectorAll('[data-i18n]').forEach((el) => {
-    const key = el.dataset.i18n;
-    el.textContent = t(key);
+    el.textContent = t(el.dataset.i18n);
   });
   const swEl = document.getElementById('sw-status');
   if (swEl) swEl.textContent = t(state.swStatusKey);
@@ -166,7 +202,7 @@ function savePlaytime() {
 }
 
 function playtimeKeyFor(charId) {
-  return charId === 'notm_mirror' ? 'shared_magic_mirror' : charId;
+  return charId === MIRROR_ID ? 'shared_magic_mirror' : charId;
 }
 
 const audioCtxRef = { ctx: null, timer: null };
@@ -285,9 +321,9 @@ function orderCharactersForGrid(characters) {
   const draculaMain = characters.filter((c) => c.set === 'dracula' && c.tier !== 'promo');
   const draculaPromo = characters.filter((c) => c.set === 'dracula' && c.tier === 'promo');
   const mummyPromo = characters.filter((c) => c.set === 'mummy' && c.tier === 'promo').reverse();
-  const mirror = byId.get('notm_mirror');
+  const mirror = byId.get(MIRROR_ID);
   const mummyMain = characters
-    .filter((c) => c.set === 'mummy' && c.tier !== 'promo' && c.id !== 'notm_mirror')
+    .filter((c) => c.set === 'mummy' && c.tier !== 'promo' && c.id !== MIRROR_ID)
     .reverse();
 
   const ordered = [...draculaMain, ...draculaPromo, ...mummyPromo, ...(mirror ? [mirror] : []), ...mummyMain];
@@ -326,33 +362,42 @@ function getFilterGroupIds(key) {
   return [];
 }
 
+function isGroupLit(key) {
+  const groupIds = getFilterGroupIds(key);
+  if (!groupIds.length) return false;
+  if (state.mirrorManualOff && groupIds.includes(MIRROR_ID)) return false;
+
+  if (MIRROR_GROUP_KEYS.includes(key)) {
+    const others = groupIds.filter((id) => id !== MIRROR_ID);
+    const othersOn = others.every((id) => state.selectedIds.has(id));
+    return othersOn && state.mirrorGroupOwners.has(key) && state.selectedIds.has(MIRROR_ID);
+  }
+  return groupIds.every((id) => state.selectedIds.has(id));
+}
+
 function toggleFilterButton(key) {
   const groupIds = getFilterGroupIds(key);
   if (!groupIds.length) return;
 
-  const mirrorKeys = ['dracula:promo', 'mummy:advance', 'tier:promo'];
-  const isMirrorSharedKey = mirrorKeys.includes(key);
-  const otherMirrorKeys = mirrorKeys.filter((k) => k !== key);
-
-  const allOn = groupIds.every((id) => state.selectedIds.has(id));
-  if (allOn) {
+  const isLit = isGroupLit(key);
+  if (isLit) {
     for (const id of groupIds) {
-      if (id === 'notm_mirror' && isMirrorSharedKey) {
-        const anotherGroupActive = otherMirrorKeys.some((otherKey) => {
-          const ids = getFilterGroupIds(otherKey);
-          return ids.length > 0 && ids.every((oid) => state.selectedIds.has(oid));
-        });
-        if (anotherGroupActive && !state.manualThumbOverrideIds.has('notm_mirror')) {
-          continue;
+      if (id === MIRROR_ID && MIRROR_GROUP_KEYS.includes(key)) {
+        state.mirrorGroupOwners.delete(key);
+        if (state.mirrorGroupOwners.size === 0) {
+          state.selectedIds.delete(MIRROR_ID);
         }
+        continue;
       }
       state.selectedIds.delete(id);
-      state.manualThumbOverrideIds.delete(id);
     }
   } else {
     for (const id of groupIds) {
       state.selectedIds.add(id);
-      state.manualThumbOverrideIds.delete(id);
+    }
+    if (groupIds.includes(MIRROR_ID) && MIRROR_GROUP_KEYS.includes(key)) {
+      state.mirrorGroupOwners.add(key);
+      state.mirrorManualOff = false;
     }
   }
 
@@ -362,15 +407,10 @@ function toggleFilterButton(key) {
 
 function resetAllPool() {
   state.selectedIds.clear();
-  state.manualThumbOverrideIds.clear();
+  state.mirrorGroupOwners.clear();
+  state.mirrorManualOff = false;
   state.customManual = false;
   syncPoolUI();
-}
-
-function isGroupLit(key) {
-  const groupIds = getFilterGroupIds(key);
-  if (!groupIds.length) return false;
-  return groupIds.every((id) => state.selectedIds.has(id) || !state.manualThumbOverrideIds.has(id));
 }
 
 function syncPoolUI() {
@@ -485,7 +525,11 @@ function renderMatchScene(result, { refundPrevious = false } = {}) {
 
   const modeLabel = state.mode === 'explore' ? t('mode_explore') : t('mode_random');
   const guestCount = guestCountForPlayers(state.playerCount);
-  if (statusEl) statusEl.textContent = `Pool: ${state.selectedIds.size} · ${state.playerCount}P → ${guestCount} khách · ${modeLabel}`;
+  const totalPool = state.orderedChars.length || 27;
+
+  if (statusEl) {
+    statusEl.innerHTML = `${modeLabel} <strong>${guestCount}</strong> ${t('guest_word')} ${t('in_pool_word')} <strong>${totalPool}</strong> ${t('char_word')}`;
+  }
   if (metaEl) metaEl.innerHTML = '';
   if (cardsEl) cardsEl.innerHTML = '';
   if (errEl) errEl.textContent = '';
@@ -500,13 +544,11 @@ function renderMatchScene(result, { refundPrevious = false } = {}) {
   state.currentDeckEntries = result.entries;
 
   const hasMummy = result.deck.some((c) => c.set === 'mummy');
+  const danceLabel = hasMummy ? t('dance_private') : t('dance_social');
   const maskedCount = result.deck.filter((c) => c.tags?.includes('masked')).length;
+
   if (metaEl) {
-    metaEl.innerHTML = `
-      <span class="chip-note">${result.deck.length} khách</span>
-      <span class="chip-note">Masked: ${maskedCount}</span>
-      ${hasMummy ? '<span class="chip-note">Dance</span>' : ''}
-    `;
+    metaEl.innerHTML = `<strong>${state.playerCount}</strong> ${t('players_word')} . ${t('dance_word')} ${danceLabel} . <strong>${maskedCount}</strong> ${t('masked_word')}`;
   }
 
   for (const char of result.deck) {
@@ -677,6 +719,7 @@ async function init() {
       });
   }
 
+  await loadLocaleFiles();
   applySettingsUI();
   bindEvents();
 
@@ -703,9 +746,18 @@ async function init() {
         }, { once: true });
 
         tile.addEventListener('click', () => {
-          if (state.selectedIds.has(char.id)) state.selectedIds.delete(char.id);
-          else state.selectedIds.add(char.id);
-          state.manualThumbOverrideIds.add(char.id);
+          if (state.selectedIds.has(char.id)) {
+            state.selectedIds.delete(char.id);
+            if (char.id === MIRROR_ID) {
+              state.mirrorManualOff = true;
+              state.mirrorGroupOwners.clear();
+            }
+          } else {
+            state.selectedIds.add(char.id);
+            if (char.id === MIRROR_ID) {
+              state.mirrorManualOff = false;
+            }
+          }
           state.customManual = true;
           syncPoolUI();
         });
@@ -714,6 +766,8 @@ async function init() {
     }
 
     state.selectedIds = new Set(state.orderedChars.map((c) => c.id));
+    state.mirrorGroupOwners = new Set(MIRROR_GROUP_KEYS);
+    state.mirrorManualOff = false;
     syncPoolUI();
   } catch (err) {
     state.swStatusKey = 'data_error';

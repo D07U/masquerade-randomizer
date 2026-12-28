@@ -1,12 +1,15 @@
-const CACHE_NAME = 'masquerade-netfirst-v3';
+const CACHE_NAME = 'masquerade-netfirst-v5';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
   './engine.js',
+  './local_vie.js',
+  './local_eng.js',
   './masquerade_data.json',
   './manifest.json',
+  './icons/logo.png',
   './icons/icon-192.png',
   './icons/icon-512.png'
 ];
