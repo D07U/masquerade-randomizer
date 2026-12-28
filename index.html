@@ -18,20 +18,18 @@
     <section id="scene-pool" class="scene active" aria-label="Chọn pool nhân vật">
       <header class="top-bar">
         <div class="brand">
-         <div class="top-bar">
-  <div class="brand">
-    <img src="./icons/logo.png" alt="Masquerade" class="brand-logo" />
-  </div>
-  <div class="mode-switch">
-    <!-- dàn nút mode / debug / settings giữ nguyên -->
-  </div>
-</div>
-          <span id="sw-status" class="muted-status" data-i18n="offline_check">Offline check...</span>
+          <img src="./icons/logo.png" alt="Masquerade" class="brand-logo" />
         </div>
         <div class="mode-switch" role="group" aria-label="Chế độ chơi">
-          <button id="mode-random" class="mode-btn active" data-mode="random" data-i18n="mode_random" type="button">NGẪU NHIÊN</button>
-          <button id="mode-explore" class="mode-btn" data-mode="explore" data-i18n="mode_explore" type="button">KHÁM PHÁ</button>
-          <button id="btn-open-debug" class="debug-pill hidden" data-i18n="debug_btn" type="button">DEBUG</button>
+          <label class="mode-toggle" title="Chuyển chế độ NGẪU NHIÊN / KHÁM PHÁ">
+            <input id="mode-switch-input" type="checkbox" aria-label="Chế độ khám phá" />
+            <span class="mode-track">
+              <span class="mode-label mode-label-left" data-i18n="mode_random">NGẪU NHIÊN</span>
+              <span class="mode-label mode-label-right" data-i18n="mode_explore">KHÁM PHÁ</span>
+              <span class="mode-thumb"></span>
+            </span>
+          </label>
+          <button id="btn-open-debug" class="debug-pill hidden" type="button" title="Debug" aria-label="Debug">🛠️</button>
           <button id="btn-open-settings" class="gear-btn" type="button" title="Tùy chỉnh" aria-label="Tùy chỉnh">⚙</button>
         </div>
       </header>
@@ -72,8 +70,10 @@
 
     <!-- SCENE 2: MATCH RESULT -->
     <section id="scene-match" class="scene" aria-label="Kết quả ván mới">
-      <p id="match-status" class="subtle-status"></p>
-      <div id="match-meta" class="match-meta"></div>
+      <div class="match-status-block">
+        <p id="match-status" class="subtle-status"></p>
+        <div id="match-meta" class="match-meta"></div>
+      </div>
 
       <div id="match-stage" class="match-stage">
         <div id="mask-loader" class="mask-loader hidden" aria-live="polite">
@@ -131,18 +131,21 @@
 
         <div class="setting-inline-row has-seg">
           <span class="setting-label" data-i18n="opt_tips">TIPS</span>
-          <div class="seg-group" id="tips-group">
-            <button class="seg-btn" data-tips="on" data-i18n="state_on" type="button">BẬT</button>
-            <button class="seg-btn" data-tips="off" data-i18n="state_off" type="button">TẮT</button>
+          <div class="control-right">
+            <label class="ios-switch" title="Bật/Tắt Tips">
+              <input id="tips-switch-input" type="checkbox" aria-label="Tips" />
+              <span class="ios-track"><span class="ios-thumb"></span></span>
+            </label>
           </div>
         </div>
 
         <div class="setting-inline-row has-seg">
-          <span class="setting-label" data-i18n="opt_lang">NGÔN NGỮ</span>
-          <div class="seg-group" id="lang-group">
-            <button class="seg-btn" data-lang="vi" type="button">VIỆT</button>
-            <button class="seg-btn" data-lang="en" type="button">ENGLISH</button>
-          </div>
+          <label for="lang-select" class="setting-label" data-i18n="opt_lang">NGÔN NGỮ</label>
+          <select id="lang-select" class="lang-select" aria-label="Ngôn ngữ">
+            <option value="vi">Tiếng Việt</option>
+            <option value="en">English</option>
+            <option value="" disabled class="lang-placeholder" data-i18n="lang_coming_soon">Các ngôn ngữ khác sẽ ra mắt sau...</option>
+          </select>
         </div>
       </div>
     </section>

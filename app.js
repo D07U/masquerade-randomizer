@@ -5,19 +5,12 @@ const DEBUG_ENABLED = true;
 const PLAYTIME_KEY = 'masquerade_playtime_v2';
 const SETTINGS_KEY = 'masquerade_settings_v2';
 const MIRROR_ID = 'notm_mirror';
-const MIRROR_GROUP_KEYS = ['dracula:promo', 'mummy:advance', 'tier:promo'];
 
 const FALLBACK_I18N = {
   vi: {
     app_title: 'Masquerade Randomizer',
-    brand: '🎭 Masquerade',
-    offline_check: 'Offline check...',
-    offline_ready: '✅ Offline ready',
-    sw_error: '⚠️ SW error',
-    data_error: '❌ Lỗi tải dữ liệu',
     mode_random: 'NGẪU NHIÊN',
     mode_explore: 'KHÁM PHÁ',
-    debug_btn: 'DEBUG',
     set_dracula: 'DRACULA',
     set_mummy: 'MUMMY',
     btn_reset: 'RESET',
@@ -44,8 +37,7 @@ const FALLBACK_I18N = {
     opt_sfx: 'TIẾNG',
     opt_tips: 'TIPS',
     opt_lang: 'NGÔN NGỮ',
-    state_on: 'BẬT',
-    state_off: 'TẮT',
+    lang_coming_soon: 'Các ngôn ngữ khác sẽ ra mắt sau...',
     tip_random: 'Chọn nhân vật một cách ngẫu nhiên.',
     tip_explore: 'Ưu tiên chọn nhân vật mới.',
     err_pool_short: 'Pool hiện có {pool} lá, cần {guests} khách cho {players} người chơi.',
@@ -54,14 +46,8 @@ const FALLBACK_I18N = {
   },
   en: {
     app_title: 'Masquerade Randomizer',
-    brand: '🎭 Masquerade',
-    offline_check: 'Offline check...',
-    offline_ready: '✅ Offline ready',
-    sw_error: '⚠️ SW error',
-    data_error: '❌ Data load failed',
     mode_random: 'RANDOM',
     mode_explore: 'EXPLORE',
-    debug_btn: 'DEBUG',
     set_dracula: 'DRACULA',
     set_mummy: 'MUMMY',
     btn_reset: 'RESET',
@@ -88,8 +74,7 @@ const FALLBACK_I18N = {
     opt_sfx: 'SOUND',
     opt_tips: 'TIPS',
     opt_lang: 'LANGUAGE',
-    state_on: 'ON',
-    state_off: 'OFF',
+    lang_coming_soon: 'More languages coming soon...',
     tip_random: 'Pick characters purely at random.',
     tip_explore: 'Favor characters with less playtime.',
     err_pool_short: 'Pool has {pool} cards, need {guests} guests for {players} players.',
@@ -98,10 +83,7 @@ const FALLBACK_I18N = {
   }
 };
 
-const I18N = {
-  vi: { ...FALLBACK_I18N.vi },
-  en: { ...FALLBACK_I18N.en }
-};
+const I18N = { vi: { ...FALLBACK_I18N.vi }, en: { ...FALLBACK_I18N.en } };
 
 const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -127,7 +109,6 @@ const state = {
   data: null,
   orderedChars: [],
   selectedIds: new Set(),
-  mirrorGroupOwners: new Set(),
   mirrorManualOff: false,
   customManual: false,
   mode: 'random',
@@ -136,8 +117,7 @@ const state = {
   settings: loadSettings(),
   lastSummaryLog: null,
   currentDeckEntries: [],
-  isDrawing: false,
-  swStatusKey: 'offline_check'
+  isDrawing: false
 };
 
 async function loadLocaleFiles() {
@@ -167,8 +147,6 @@ function applyLanguage() {
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     el.textContent = t(el.dataset.i18n);
   });
-  const swEl = document.getElementById('sw-status');
-  if (swEl) swEl.textContent = t(state.swStatusKey);
 }
 
 function loadSettings() {
@@ -289,8 +267,14 @@ function applySettingsUI() {
   if (bgmVal) bgmVal.textContent = `${bgmVol}%`;
   if (fxVal) fxVal.textContent = `${sfxVol}%`;
 
-  document.querySelectorAll('#tips-group .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.tips === state.settings.tips));
-  document.querySelectorAll('#lang-group .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.lang === state.settings.lang));
+  const tipsSwitch = document.getElementById('tips-switch-input');
+  if (tipsSwitch) tipsSwitch.checked = state.settings.tips === 'on';
+
+  const langSelect = document.getElementById('lang-select');
+  if (langSelect) langSelect.value = state.settings.lang === 'en' ? 'en' : 'vi';
+
+  const modeSwitch = document.getElementById('mode-switch-input');
+  if (modeSwitch) modeSwitch.checked = state.mode === 'explore';
 
   applyLanguage();
   syncBgmLoop();
@@ -362,16 +346,10 @@ function getFilterGroupIds(key) {
   return [];
 }
 
+// AND-logic: nhóm sáng khi mọi thẻ trong nhóm đều có trong selectedIds
 function isGroupLit(key) {
   const groupIds = getFilterGroupIds(key);
   if (!groupIds.length) return false;
-  if (state.mirrorManualOff && groupIds.includes(MIRROR_ID)) return false;
-
-  if (MIRROR_GROUP_KEYS.includes(key)) {
-    const others = groupIds.filter((id) => id !== MIRROR_ID);
-    const othersOn = others.every((id) => state.selectedIds.has(id));
-    return othersOn && state.mirrorGroupOwners.has(key) && state.selectedIds.has(MIRROR_ID);
-  }
   return groupIds.every((id) => state.selectedIds.has(id));
 }
 
@@ -379,26 +357,13 @@ function toggleFilterButton(key) {
   const groupIds = getFilterGroupIds(key);
   if (!groupIds.length) return;
 
-  const isLit = isGroupLit(key);
-  if (isLit) {
-    for (const id of groupIds) {
-      if (id === MIRROR_ID && MIRROR_GROUP_KEYS.includes(key)) {
-        state.mirrorGroupOwners.delete(key);
-        if (state.mirrorGroupOwners.size === 0) {
-          state.selectedIds.delete(MIRROR_ID);
-        }
-        continue;
-      }
-      state.selectedIds.delete(id);
-    }
-  } else {
-    for (const id of groupIds) {
-      state.selectedIds.add(id);
-    }
-    if (groupIds.includes(MIRROR_ID) && MIRROR_GROUP_KEYS.includes(key)) {
-      state.mirrorGroupOwners.add(key);
-      state.mirrorManualOff = false;
-    }
+  const allOn = isGroupLit(key);
+  for (const id of groupIds) {
+    if (allOn) state.selectedIds.delete(id);
+    else state.selectedIds.add(id);
+  }
+  if (!allOn && groupIds.includes(MIRROR_ID)) {
+    state.mirrorManualOff = false;
   }
 
   state.customManual = false;
@@ -407,7 +372,6 @@ function toggleFilterButton(key) {
 
 function resetAllPool() {
   state.selectedIds.clear();
-  state.mirrorGroupOwners.clear();
   state.mirrorManualOff = false;
   state.customManual = false;
   syncPoolUI();
@@ -647,18 +611,15 @@ function bindEvents() {
     syncPoolUI();
   });
 
-  document.getElementById('mode-random')?.addEventListener('click', () => {
-    state.mode = 'random';
-    document.getElementById('mode-random')?.classList.add('active');
-    document.getElementById('mode-explore')?.classList.remove('active');
-    showCenterToast(t('tip_random'));
-  });
-
-  document.getElementById('mode-explore')?.addEventListener('click', () => {
-    state.mode = 'explore';
-    document.getElementById('mode-explore')?.classList.add('active');
-    document.getElementById('mode-random')?.classList.remove('active');
-    showCenterToast(t('tip_explore'));
+  document.getElementById('mode-switch-input')?.addEventListener('change', (e) => {
+    playTapSound();
+    if (e.target.checked) {
+      state.mode = 'explore';
+      showCenterToast(t('tip_explore'));
+    } else {
+      state.mode = 'random';
+      showCenterToast(t('tip_random'));
+    }
   });
 
   document.getElementById('btn-start-match')?.addEventListener('click', () => runMatch({ refundPrevious: false, fromPool: true }));
@@ -679,19 +640,17 @@ function bindEvents() {
     saveSettings();
     applySettingsUI();
   });
-  document.querySelectorAll('#tips-group .seg-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.settings.tips = btn.dataset.tips;
-      saveSettings();
-      applySettingsUI();
-    });
+  document.getElementById('tips-switch-input')?.addEventListener('change', (e) => {
+    playTapSound();
+    state.settings.tips = e.target.checked ? 'on' : 'off';
+    saveSettings();
+    applySettingsUI();
   });
-  document.querySelectorAll('#lang-group .seg-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.settings.lang = btn.dataset.lang;
-      saveSettings();
-      applySettingsUI();
-    });
+  document.getElementById('lang-select')?.addEventListener('change', (e) => {
+    if (!e.target.value) return;
+    state.settings.lang = e.target.value;
+    saveSettings();
+    applySettingsUI();
   });
 
   if (DEBUG_ENABLED) {
@@ -708,15 +667,7 @@ function bindEvents() {
 
 async function init() {
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js')
-      .then(() => {
-        state.swStatusKey = 'offline_ready';
-        applyLanguage();
-      })
-      .catch(() => {
-        state.swStatusKey = 'sw_error';
-        applyLanguage();
-      });
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
   await loadLocaleFiles();
@@ -748,15 +699,10 @@ async function init() {
         tile.addEventListener('click', () => {
           if (state.selectedIds.has(char.id)) {
             state.selectedIds.delete(char.id);
-            if (char.id === MIRROR_ID) {
-              state.mirrorManualOff = true;
-              state.mirrorGroupOwners.clear();
-            }
+            if (char.id === MIRROR_ID) state.mirrorManualOff = true;
           } else {
             state.selectedIds.add(char.id);
-            if (char.id === MIRROR_ID) {
-              state.mirrorManualOff = false;
-            }
+            if (char.id === MIRROR_ID) state.mirrorManualOff = false;
           }
           state.customManual = true;
           syncPoolUI();
@@ -766,12 +712,10 @@ async function init() {
     }
 
     state.selectedIds = new Set(state.orderedChars.map((c) => c.id));
-    state.mirrorGroupOwners = new Set(MIRROR_GROUP_KEYS);
     state.mirrorManualOff = false;
     syncPoolUI();
   } catch (err) {
-    state.swStatusKey = 'data_error';
-    applyLanguage();
+    showCenterToast(FALLBACK_I18N[state.settings.lang || 'vi'].data_error, { force: true, isError: true });
     console.error(err);
   }
 }
