@@ -22,8 +22,8 @@ const state = {
   customManual: false,
   mode: 'random', // 'random' | 'explore'
   playtime: loadPlaytime(),
-  lastDebugLog: null
-  currentDeckIds: []
+  lastDebugLog: null,
+  currentDeckIds: [],
   isDrawing: false
 };
 
