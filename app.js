@@ -521,7 +521,7 @@ function renderMatchScene(result, { refundPrevious = false } = {}) {
   const maskedCount = result.deck.filter((c) => c.tags?.includes('masked')).length;
 
   if (metaEl) {
-    metaEl.innerHTML = `<strong>${state.playerCount}</strong> ${t('players_word')} . ${t('dance_word')} ${danceLabel} . <strong>${maskedCount}</strong> ${t('masked_word')}`;
+    metaEl.innerHTML = `<strong>${state.playerCount}</strong> ${t('players_word')} . ${t('dance_word')} <strong>${danceLabel}</strong> . <strong>${maskedCount}</strong> ${t('masked_word')}`;
   }
 
   for (const char of result.deck) {
