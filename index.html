@@ -12,6 +12,8 @@
 </head>
 <body>
   <div id="app" class="app">
+    <div id="tip-toast" class="tip-toast" aria-live="polite"></div>
+
     <!-- SCENE 1: POOL & MODE -->
     <section id="scene-pool" class="scene active" aria-label="Chọn pool nhân vật">
       <header class="top-bar">
@@ -20,47 +22,44 @@
           <span id="sw-status" class="muted-status">Offline check...</span>
         </div>
         <div class="mode-switch" role="group" aria-label="Chế độ chơi">
-          <button id="mode-random" class="mode-btn active" data-mode="random">NGẪU NHIÊN</button>
-          <button id="mode-explore" class="mode-btn" data-mode="explore">KHÁM PHÁ</button>
+          <button id="mode-random" class="mode-btn active" data-mode="random" type="button">NGẪU NHIÊN</button>
+          <button id="mode-explore" class="mode-btn" data-mode="explore" type="button">KHÁM PHÁ</button>
           <button id="btn-open-debug" class="debug-pill hidden" type="button">DEBUG</button>
+          <button id="btn-open-settings" class="gear-btn" type="button" title="Tùy chỉnh" aria-label="Tùy chỉnh">⚙</button>
         </div>
       </header>
 
       <div id="grid-27" class="char-grid" aria-label="Lưới 27 nhân vật"></div>
 
-      <footer class="pool-controls">
-        <div class="filter-row red-row">
-          <button class="bin-btn red" data-filter="set:dracula">DRACULA</button>
-          <button class="bin-btn red" data-filter="dracula:base">BASIC</button>
-          <button class="bin-btn red" data-filter="dracula:advance">ADVANCE</button>
-          <button class="bin-btn red" data-filter="dracula:promo">PROMO</button>
-        </div>
+      <footer class="pool-matrix" aria-label="Bộ lọc 3x5">
+        <!-- Row 1 -->
+        <button class="bin-btn red" data-filter="set:dracula" type="button">DRACULA</button>
+        <button class="bin-btn gold" data-filter="set:mummy" type="button">MUMMY</button>
+        <button id="btn-reset" class="bin-btn blue" type="button">RESET</button>
 
-        <div class="filter-row gold-row">
-          <button class="bin-btn gold" data-filter="set:mummy">MUMMY</button>
-          <button class="bin-btn gold" data-filter="mummy:base">BASIC</button>
-          <button class="bin-btn gold" data-filter="mummy:advance">ADVANCE</button>
-          <button class="bin-btn gold" data-filter="mummy:promo">PROMO</button>
-        </div>
+        <!-- Row 2 -->
+        <button class="bin-btn red" data-filter="dracula:base" type="button">BASIC</button>
+        <button class="bin-btn gold" data-filter="mummy:base" type="button">BASIC</button>
+        <button class="bin-btn gray" data-filter="tier:base" type="button">BASIC</button>
 
-        <div class="filter-row gray-row">
-          <button class="bin-btn gray" data-filter="tier:base">BASIC</button>
-          <button class="bin-btn gray" data-filter="tier:advance">ADVANCE</button>
-          <button class="bin-btn gray" data-filter="tier:promo">PROMO</button>
-        </div>
+        <!-- Row 3 -->
+        <button class="bin-btn red" data-filter="dracula:advance" type="button">ADVANCE</button>
+        <button class="bin-btn gold" data-filter="mummy:advance" type="button">ADVANCE</button>
+        <button class="bin-btn gray" data-filter="tier:advance" type="button">ADVANCE</button>
 
-        <div class="action-row">
-          <button id="btn-reset" class="util-btn" type="button">RESET</button>
-          <button id="btn-custom" class="bin-btn lavender" type="button">CUSTOM</button>
-        </div>
+        <!-- Row 4 -->
+        <button class="bin-btn red" data-filter="dracula:promo" type="button">PROMO</button>
+        <button class="bin-btn gold" data-filter="mummy:promo" type="button">PROMO</button>
+        <button class="bin-btn gray" data-filter="tier:promo" type="button">PROMO</button>
 
-        <div class="start-row">
-          <label class="player-count">
-            <span>Người chơi</span>
-            <input id="player-count" type="number" min="3" max="16" value="7" />
-          </label>
-          <button id="btn-start-match" class="primary-btn" type="button">VÁN MỚI!</button>
+        <!-- Row 5 -->
+        <div class="stepper-box" aria-label="Số người chơi">
+          <button id="btn-player-plus" class="step-btn" type="button" aria-label="Tăng người chơi">+</button>
+          <span id="player-count-display" class="step-value">7</span>
+          <button id="btn-player-minus" class="step-btn" type="button" aria-label="Giảm người chơi">-</button>
         </div>
+        <button id="btn-custom" class="bin-btn lavender" type="button">CUSTOM</button>
+        <button id="btn-start-match" class="bin-btn orange" type="button">VÁN MỚI!</button>
       </footer>
     </section>
 
@@ -89,7 +88,7 @@
       </div>
     </section>
 
-    <!-- SCENE 3: DEBUG (toggle via DEBUG_ENABLED in app.js) -->
+    <!-- SCENE 3: DEBUG -->
     <section id="scene-debug" class="scene" aria-label="Debug Playtime">
       <header class="debug-header">
         <h2>🛠️ Debug Playtime</h2>
@@ -99,8 +98,43 @@
         <span id="debug-summary" class="muted-status"></span>
         <button id="btn-clear-playtime" class="danger-btn" type="button">Xóa playtime</button>
       </div>
-      <pre id="debug-last-log" class="debug-log"></pre>
+      <div id="debug-last-log" class="debug-note"></div>
       <div id="debug-table" class="debug-table"></div>
+    </section>
+
+    <!-- SCENE 4: TÙY CHỈNH -->
+    <section id="scene-settings" class="scene" aria-label="Tùy chỉnh">
+      <header class="debug-header">
+        <h2>⚙ TÙY CHỈNH</h2>
+        <button id="btn-close-settings" class="util-btn" type="button">← ĐÓNG</button>
+      </header>
+
+      <div class="settings-list">
+        <div class="setting-card">
+          <div class="setting-title">a. Nhạc nền (Background music)</div>
+          <div class="seg-group" id="bgm-group">
+            <button class="seg-btn" data-bgm="loud" type="button">TO</button>
+            <button class="seg-btn" data-bgm="quiet" type="button">NHỎ</button>
+            <button class="seg-btn" data-bgm="off" type="button">TẮT</button>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-title">b. Hiệu ứng khi bấm nút</div>
+          <div class="seg-group" id="fx-group">
+            <button class="seg-btn" data-fx="on" type="button">BẬT</button>
+            <button class="seg-btn" data-fx="off" type="button">TẮT</button>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="setting-title">c. Tips</div>
+          <div class="seg-group" id="tips-group">
+            <button class="seg-btn" data-tips="on" type="button">BẬT</button>
+            <button class="seg-btn" data-tips="off" type="button">TẮT</button>
+          </div>
+        </div>
+      </div>
     </section>
   </div>
 
