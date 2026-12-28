@@ -21,7 +21,7 @@ export default {
   guest_word: 'GUEST',
   in_pool_word: 'IN',
   char_word: 'CHARACTERS',
-  players_word: 'PLAYER',
+  players_word: 'PLAYERS',
   dance_word: 'DANCE',
   dance_social: 'SOCIAL',
   dance_private: 'PRIVATE',
