@@ -121,9 +121,10 @@ const state = {
 };
 
 async function loadLocaleFiles() {
+  const bust = `?v=${Date.now()}`;
   const [viMod, enMod] = await Promise.allSettled([
-    import('./local_vie.js'),
-    import('./local_eng.js')
+    import(`./local_vie.js${bust}`),
+    import(`./local_eng.js${bust}`)
   ]);
   if (viMod.status === 'fulfilled' && viMod.value?.default) {
     I18N.vi = { ...FALLBACK_I18N.vi, ...viMod.value.default };
@@ -323,26 +324,29 @@ function imagePathFor(char) {
 function showScene(id) {
   document.querySelectorAll('.scene').forEach((el) => el.classList.remove('active'));
   document.getElementById(id)?.classList.add('active');
+  applyLanguage();
   if (id === 'scene-debug') renderDebugScene();
+}
+
+function isPromoDracula(char) {
+  return (char.set === 'dracula' && char.tier === 'promo') || Boolean(char.tags?.includes('promo_dracula'));
 }
 
 function getFilterGroupIds(key) {
   const chars = state.orderedChars;
-  if (key === 'set:dracula') return chars.filter((c) => c.set === 'dracula').map((c) => c.id);
+  if (key === 'set:dracula') {
+    return chars.filter((c) => c.set === 'dracula' || isPromoDracula(c)).map((c) => c.id);
+  }
   if (key === 'set:mummy') return chars.filter((c) => c.set === 'mummy').map((c) => c.id);
   if (key === 'dracula:base') return chars.filter((c) => c.set === 'dracula' && c.tier === 'base').map((c) => c.id);
   if (key === 'dracula:advance') return chars.filter((c) => c.set === 'dracula' && c.tier === 'advance').map((c) => c.id);
-  if (key === 'dracula:promo') {
-    return chars.filter((c) => (c.set === 'dracula' && c.tier === 'promo') || c.tags?.includes('promo_dracula')).map((c) => c.id);
-  }
+  if (key === 'dracula:promo') return chars.filter((c) => isPromoDracula(c)).map((c) => c.id);
   if (key === 'mummy:base') return chars.filter((c) => c.set === 'mummy' && c.tier === 'base').map((c) => c.id);
   if (key === 'mummy:advance') return chars.filter((c) => c.set === 'mummy' && c.tier === 'advance').map((c) => c.id);
   if (key === 'mummy:promo') return chars.filter((c) => c.set === 'mummy' && c.tier === 'promo').map((c) => c.id);
   if (key === 'tier:base') return chars.filter((c) => c.tier === 'base').map((c) => c.id);
   if (key === 'tier:advance') return chars.filter((c) => c.tier === 'advance').map((c) => c.id);
-  if (key === 'tier:promo') {
-    return chars.filter((c) => c.tier === 'promo' || c.tags?.includes('promo_dracula')).map((c) => c.id);
-  }
+  if (key === 'tier:promo') return chars.filter((c) => c.tier === 'promo' || isPromoDracula(c)).map((c) => c.id);
   return [];
 }
 
@@ -495,7 +499,12 @@ function renderMatchScene(result, { refundPrevious = false } = {}) {
     statusEl.innerHTML = `${modeLabel} <strong>${guestCount}</strong> ${t('guest_word')} ${t('in_pool_word')} <strong>${totalPool}</strong> ${t('char_word')}`;
   }
   if (metaEl) metaEl.innerHTML = '';
-  if (cardsEl) cardsEl.innerHTML = '';
+  if (cardsEl) {
+    cardsEl.innerHTML = '';
+    const count = result.success ? result.deck.length : guestCount;
+    cardsEl.dataset.count = String(count);
+    cardsEl.style.setProperty('--cols', String(Math.max(1, Math.min(4, count))));
+  }
   if (errEl) errEl.textContent = '';
 
   if (!result.success) {
