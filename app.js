@@ -493,10 +493,10 @@ function renderMatchScene(result, { refundPrevious = false } = {}) {
 
   const modeLabel = state.mode === 'explore' ? t('mode_explore') : t('mode_random');
   const guestCount = guestCountForPlayers(state.playerCount);
-  const totalPool = state.orderedChars.length || 27;
+  const poolSize = state.selectedIds.size;
 
   if (statusEl) {
-    statusEl.innerHTML = `${modeLabel} <strong>${guestCount}</strong> ${t('guest_word')} ${t('in_pool_word')} <strong>${totalPool}</strong> ${t('char_word')}`;
+    statusEl.innerHTML = `${modeLabel} <strong>${guestCount}</strong> ${t('guest_word')} ${t('in_pool_word')} <strong>${poolSize}</strong> ${t('char_word')}`;
   }
   if (metaEl) metaEl.innerHTML = '';
   if (cardsEl) {

@@ -18,7 +18,7 @@ export default {
   btn_reroll: 'DRAFT AGAIN...',
 
   loading_match: 'The Guests are coming...',
-  guest_word: 'GUEST',
+  guest_word: 'GUESTS',
   in_pool_word: 'IN',
   char_word: 'CHARACTERS',
   players_word: 'PLAYERS',
