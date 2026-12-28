@@ -1,23 +1,108 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Masquerade Randomizer</title>
-  <link rel="manifest" href="./manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
-  <link rel="apple-touch-icon" href="./icons/icon-192.png">
-  <link rel="stylesheet" href="./style.css">
-  <meta name="theme-color" content="#1f1b24">
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./style.css" />
+  <meta name="theme-color" content="#1f1b24" />
 </head>
 <body>
-  <main class="card">
-    <h1>🎭 Masquerade</h1>
-    <p>Bản thử nghiệm PWA (Dracula &amp; Mummy)</p>
-    <p id="status">Đang kiểm tra trạng thái...</p>
-    <button id="testBtn">Bấm thử (Test Offline)</button>
-    <p id="counter">Số lần bấm: <strong>0</strong></p>
-  </main>
+  <div id="app" class="app">
+    <!-- SCENE 1: POOL & MODE -->
+    <section id="scene-pool" class="scene active" aria-label="Chọn pool nhân vật">
+      <header class="top-bar">
+        <div class="brand">
+          <h1>🎭 Masquerade</h1>
+          <span id="sw-status" class="muted-status">Offline check...</span>
+        </div>
+        <div class="mode-switch" role="group" aria-label="Chế độ chơi">
+          <button id="mode-random" class="mode-btn active" data-mode="random">NGẪU NHIÊN</button>
+          <button id="mode-explore" class="mode-btn" data-mode="explore">KHÁM PHÁ</button>
+          <button id="btn-open-debug" class="debug-pill hidden" type="button">DEBUG</button>
+        </div>
+      </header>
+
+      <div id="grid-27" class="char-grid" aria-label="Lưới 27 nhân vật"></div>
+
+      <footer class="pool-controls">
+        <div class="filter-row red-row">
+          <button class="bin-btn red" data-filter="set:dracula">DRACULA</button>
+          <button class="bin-btn red" data-filter="dracula:base">BASIC</button>
+          <button class="bin-btn red" data-filter="dracula:advance">ADVANCE</button>
+          <button class="bin-btn red" data-filter="dracula:promo">PROMO</button>
+        </div>
+
+        <div class="filter-row gold-row">
+          <button class="bin-btn gold" data-filter="set:mummy">MUMMY</button>
+          <button class="bin-btn gold" data-filter="mummy:base">BASIC</button>
+          <button class="bin-btn gold" data-filter="mummy:advance">ADVANCE</button>
+          <button class="bin-btn gold" data-filter="mummy:promo">PROMO</button>
+        </div>
+
+        <div class="filter-row gray-row">
+          <button class="bin-btn gray" data-filter="tier:base">BASIC</button>
+          <button class="bin-btn gray" data-filter="tier:advance">ADVANCE</button>
+          <button class="bin-btn gray" data-filter="tier:promo">PROMO</button>
+        </div>
+
+        <div class="action-row">
+          <button id="btn-reset" class="util-btn" type="button">RESET</button>
+          <button id="btn-custom" class="bin-btn lavender" type="button">CUSTOM</button>
+        </div>
+
+        <div class="start-row">
+          <label class="player-count">
+            <span>Người chơi</span>
+            <input id="player-count" type="number" min="3" max="16" value="7" />
+          </label>
+          <button id="btn-start-match" class="primary-btn" type="button">VÁN MỚI!</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- SCENE 2: MATCH RESULT -->
+    <section id="scene-match" class="scene" aria-label="Kết quả ván mới">
+      <p id="match-status" class="subtle-status"></p>
+      <div id="match-meta" class="match-meta"></div>
+
+      <div id="match-stage" class="match-stage">
+        <div id="mask-loader" class="mask-loader hidden" aria-live="polite">
+          <div class="mask-pair">
+            <span class="mask-3d mask-a">🎭</span>
+            <span class="mask-3d mask-b">🪭</span>
+          </div>
+          <span class="loader-text">Đang chọn dàn khách...</span>
+        </div>
+        <div id="match-cards" class="match-cards"></div>
+      </div>
+
+      <p id="match-error" class="error-text"></p>
+
+      <div class="match-actions">
+        <button id="btn-reroll" class="util-btn reroll-btn" type="button">CHỌN LẠI</button>
+        <button id="btn-back-pool" class="icon-btn" type="button" title="Về chọn pool" aria-label="Về chọn pool">↺</button>
+        <button id="btn-rematch" class="primary-btn" type="button">VÁN MỚI!</button>
+      </div>
+    </section>
+
+    <!-- SCENE 3: DEBUG (toggle via DEBUG_ENABLED in app.js) -->
+    <section id="scene-debug" class="scene" aria-label="Debug Playtime">
+      <header class="debug-header">
+        <h2>🛠️ Debug Playtime</h2>
+        <button id="btn-close-debug" class="util-btn" type="button">← ĐÓNG</button>
+      </header>
+      <div class="debug-toolbar">
+        <span id="debug-summary" class="muted-status"></span>
+        <button id="btn-clear-playtime" class="danger-btn" type="button">Xóa playtime</button>
+      </div>
+      <pre id="debug-last-log" class="debug-log"></pre>
+      <div id="debug-table" class="debug-table"></div>
+    </section>
+  </div>
 
   <script type="module" src="./app.js"></script>
 </body>
