@@ -4,7 +4,84 @@ import { loadMasqueradeData, validateDeck } from './engine.js';
 const DEBUG_ENABLED = true;
 
 const PLAYTIME_KEY = 'masquerade_playtime_v2';
-const SETTINGS_KEY = 'masquerade_settings_v1';
+const SETTINGS_KEY = 'masquerade_settings_v2';
+
+// Từ điển dịch thủ công theo văn phong của bạn — sửa trực tiếp tại đây
+const I18N = {
+  vi: {
+    app_title: 'Masquerade Randomizer',
+    brand: '🎭 Masquerade',
+    offline_check: 'Offline check...',
+    offline_ready: '✅ Offline ready',
+    sw_error: '⚠️ SW error',
+    data_error: '❌ Lỗi tải dữ liệu',
+    mode_random: 'NGẪU NHIÊN',
+    mode_explore: 'KHÁM PHÁ',
+    debug_btn: 'DEBUG',
+    set_dracula: 'DRACULA',
+    set_mummy: 'MUMMY',
+    btn_reset: 'RESET',
+    tier_basic: 'BASIC',
+    tier_advance: 'ADVANCE',
+    tier_promo: 'PROMO',
+    btn_custom: 'CUSTOM',
+    btn_new_match: 'VÁN MỚI!',
+    btn_reroll: 'CHỌN LẠI',
+    loading_match: 'Đang chọn dàn khách...',
+    debug_title: '🛠️ Debug Playtime',
+    btn_close: '← ĐÓNG',
+    btn_clear_pt: 'Xóa playtime',
+    settings_title: '⚙ TÙY CHỈNH',
+    opt_music: 'NHẠC',
+    opt_sfx: 'TIẾNG',
+    opt_tips: 'TIPS',
+    opt_lang: 'NGÔN NGỮ',
+    state_on: 'BẬT',
+    state_off: 'TẮT',
+    tip_random: 'Chọn nhân vật một cách ngẫu nhiên.',
+    tip_explore: 'Ưu tiên chọn nhân vật mới.',
+    err_pool_short: 'Pool hiện có {pool} lá, cần {guests} khách cho {players} người chơi.',
+    err_no_deck: 'Không bốc được ván hợp lệ với pool hiện tại.',
+    err_data_not_ready: 'Dữ liệu nhân vật chưa tải xong.'
+  },
+  en: {
+    app_title: 'Masquerade Randomizer',
+    brand: '🎭 Masquerade',
+    offline_check: 'Offline check...',
+    offline_ready: '✅ Offline ready',
+    sw_error: '⚠️ SW error',
+    data_error: '❌ Data load failed',
+    mode_random: 'RANDOM',
+    mode_explore: 'EXPLORE',
+    debug_btn: 'DEBUG',
+    set_dracula: 'DRACULA',
+    set_mummy: 'MUMMY',
+    btn_reset: 'RESET',
+    tier_basic: 'BASIC',
+    tier_advance: 'ADVANCE',
+    tier_promo: 'PROMO',
+    btn_custom: 'CUSTOM',
+    btn_new_match: 'NEW MATCH!',
+    btn_reroll: 'REROLL',
+    loading_match: 'Picking the guest list...',
+    debug_title: '🛠️ Debug Playtime',
+    btn_close: '← CLOSE',
+    btn_clear_pt: 'Clear playtime',
+    settings_title: '⚙ SETTINGS',
+    opt_music: 'MUSIC',
+    opt_sfx: 'SOUND',
+    opt_tips: 'TIPS',
+    opt_lang: 'LANGUAGE',
+    state_on: 'ON',
+    state_off: 'OFF',
+    tip_random: 'Pick characters purely at random.',
+    tip_explore: 'Favor characters with less playtime.',
+    err_pool_short: 'Pool has {pool} cards, need {guests} guests for {players} players.',
+    err_no_deck: 'Could not draw a valid deck from current pool.',
+    err_data_not_ready: 'Character data is not ready yet.'
+  }
+};
+
 const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
 function shuffle(arr) {
@@ -16,30 +93,59 @@ function shuffle(arr) {
   return copy;
 }
 
+// Quy đổi số người chơi (4-8) -> số khách: 4-5: 6, 6: 7, 7: 8, 8: 9
+function guestCountForPlayers(playerCount) {
+  const clamped = Math.max(4, Math.min(8, Number(playerCount) || 7));
+  if (clamped <= 5) return 6;
+  return clamped + 2;
+}
+
 const state = {
   data: null,
   orderedChars: [],
   selectedIds: new Set(),
+  manualThumbOverrideIds: new Set(),
   customManual: false,
-  mode: 'random', // 'random' | 'explore'
+  mode: 'random',
   playerCount: 7,
   playtime: loadPlaytime(),
   settings: loadSettings(),
   lastSummaryLog: null,
-  currentDeckEntries: [], // [{ id, key, counted }]
-  isDrawing: false
+  currentDeckEntries: [],
+  isDrawing: false,
+  swStatusKey: 'offline_check'
 };
+
+function t(key, vars = {}) {
+  const lang = state.settings.lang || 'vi';
+  let str = I18N[lang]?.[key] ?? I18N.vi[key] ?? key;
+  for (const [k, v] of Object.entries(vars)) {
+    str = str.replaceAll(`{${k}}`, String(v));
+  }
+  return str;
+}
+
+function applyLanguage() {
+  document.documentElement.lang = state.settings.lang || 'vi';
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n;
+    el.textContent = t(key);
+  });
+  const swEl = document.getElementById('sw-status');
+  if (swEl) swEl.textContent = t(state.swStatusKey);
+}
 
 function loadSettings() {
   try {
     return {
-      bgm: 'off', // 'loud' | 'quiet' | 'off'
-      fx: 'on',   // 'on' | 'off'
-      tips: 'on', // 'on' | 'off'
+      bgmVolume: 0,
+      sfxVolume: 60,
+      tips: 'on',
+      lang: 'vi',
       ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')
     };
   } catch {
-    return { bgm: 'off', fx: 'on', tips: 'on' };
+    return { bgmVolume: 0, sfxVolume: 60, tips: 'on', lang: 'vi' };
   }
 }
 
@@ -59,12 +165,10 @@ function savePlaytime() {
   localStorage.setItem(PLAYTIME_KEY, JSON.stringify(state.playtime));
 }
 
-// Magic Mirror dùng chung trọng số bất kể nguồn lọc
 function playtimeKeyFor(charId) {
   return charId === 'notm_mirror' ? 'shared_magic_mirror' : charId;
 }
 
-// Nhẹ nhàng phát âm thanh BGM/FX offline bằng Web Audio API
 const audioCtxRef = { ctx: null, timer: null };
 function ensureAudioCtx() {
   if (!audioCtxRef.ctx) {
@@ -78,14 +182,15 @@ function ensureAudioCtx() {
 }
 
 function playTapSound() {
-  if (state.settings.fx !== 'on') return;
+  const vol = Number(state.settings.sfxVolume || 0) / 100;
+  if (vol <= 0) return;
   const ctx = ensureAudioCtx();
   if (!ctx) return;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = 'triangle';
   osc.frequency.value = 540;
-  gain.gain.value = 0.04;
+  gain.gain.value = 0.08 * vol;
   osc.connect(gain).connect(ctx.destination);
   osc.start();
   osc.stop(ctx.currentTime + 0.045);
@@ -96,9 +201,8 @@ function syncBgmLoop() {
     clearInterval(audioCtxRef.timer);
     audioCtxRef.timer = null;
   }
-  const level = state.settings.bgm;
-  if (level === 'off') return;
-  const gainVal = level === 'loud' ? 0.045 : 0.012;
+  const vol = Number(state.settings.bgmVolume || 0) / 100;
+  if (vol <= 0) return;
   const notes = [220, 277.18, 329.63, 277.18];
   let idx = 0;
 
@@ -110,8 +214,9 @@ function syncBgmLoop() {
     osc.type = 'sine';
     osc.frequency.value = notes[idx % notes.length];
     idx++;
+    const peak = 0.09 * vol;
     gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(gainVal, ctx.currentTime + 0.12);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), ctx.currentTime + 0.12);
     gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.1);
     osc.connect(gain).connect(ctx.destination);
     osc.start();
@@ -119,26 +224,39 @@ function syncBgmLoop() {
   }, 1300);
 }
 
-let tipHoldTimer = null;
-let tipFadeTimer = null;
-function showTip(message) {
-  if (state.settings.tips !== 'on') return;
-  const el = document.getElementById('tip-toast');
+let toastTimer = null;
+function showCenterToast(message, { force = false, isError = false } = {}) {
+  if (!force && state.settings.tips !== 'on') return;
+  const el = document.getElementById('center-toast');
   if (!el) return;
-  clearTimeout(tipHoldTimer);
-  clearTimeout(tipFadeTimer);
+  clearTimeout(toastTimer);
   el.textContent = message;
+  el.classList.toggle('error', isError);
   el.classList.add('show');
-  tipHoldTimer = setTimeout(() => {
+  toastTimer = setTimeout(() => {
     el.classList.remove('show');
-  }, 1000);
+  }, isError ? 1300 : 1000);
 }
 
 function applySettingsUI() {
-  document.getElementById('app')?.classList.toggle('fx-enabled', state.settings.fx === 'on');
-  document.querySelectorAll('#bgm-group .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.bgm === state.settings.bgm));
-  document.querySelectorAll('#fx-group .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.fx === state.settings.fx));
+  const sfxVol = Number(state.settings.sfxVolume || 0);
+  const bgmVol = Number(state.settings.bgmVolume || 0);
+  document.getElementById('app')?.classList.toggle('fx-enabled', sfxVol > 0);
+
+  const bgmSlider = document.getElementById('bgm-slider');
+  const fxSlider = document.getElementById('fx-slider');
+  if (bgmSlider) bgmSlider.value = String(bgmVol);
+  if (fxSlider) fxSlider.value = String(sfxVol);
+
+  const bgmVal = document.getElementById('bgm-val');
+  const fxVal = document.getElementById('fx-val');
+  if (bgmVal) bgmVal.textContent = `${bgmVol}%`;
+  if (fxVal) fxVal.textContent = `${sfxVol}%`;
+
   document.querySelectorAll('#tips-group .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.tips === state.settings.tips));
+  document.querySelectorAll('#lang-group .seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.lang === state.settings.lang));
+
+  applyLanguage();
   syncBgmLoop();
 }
 
@@ -211,19 +329,48 @@ function getFilterGroupIds(key) {
 function toggleFilterButton(key) {
   const groupIds = getFilterGroupIds(key);
   if (!groupIds.length) return;
+
+  const mirrorKeys = ['dracula:promo', 'mummy:advance', 'tier:promo'];
+  const isMirrorSharedKey = mirrorKeys.includes(key);
+  const otherMirrorKeys = mirrorKeys.filter((k) => k !== key);
+
   const allOn = groupIds.every((id) => state.selectedIds.has(id));
-  for (const id of groupIds) {
-    if (allOn) state.selectedIds.delete(id);
-    else state.selectedIds.add(id);
+  if (allOn) {
+    for (const id of groupIds) {
+      if (id === 'notm_mirror' && isMirrorSharedKey) {
+        const anotherGroupActive = otherMirrorKeys.some((otherKey) => {
+          const ids = getFilterGroupIds(otherKey);
+          return ids.length > 0 && ids.every((oid) => state.selectedIds.has(oid));
+        });
+        if (anotherGroupActive && !state.manualThumbOverrideIds.has('notm_mirror')) {
+          continue;
+        }
+      }
+      state.selectedIds.delete(id);
+      state.manualThumbOverrideIds.delete(id);
+    }
+  } else {
+    for (const id of groupIds) {
+      state.selectedIds.add(id);
+      state.manualThumbOverrideIds.delete(id);
+    }
   }
+
   state.customManual = false;
   syncPoolUI();
 }
 
 function resetAllPool() {
   state.selectedIds.clear();
+  state.manualThumbOverrideIds.clear();
   state.customManual = false;
   syncPoolUI();
+}
+
+function isGroupLit(key) {
+  const groupIds = getFilterGroupIds(key);
+  if (!groupIds.length) return false;
+  return groupIds.every((id) => state.selectedIds.has(id) || !state.manualThumbOverrideIds.has(id));
 }
 
 function syncPoolUI() {
@@ -231,9 +378,7 @@ function syncPoolUI() {
     tile.classList.toggle('on', state.selectedIds.has(tile.dataset.id));
   });
   document.querySelectorAll('.bin-btn[data-filter]').forEach((btn) => {
-    const groupIds = getFilterGroupIds(btn.dataset.filter);
-    const isLit = groupIds.length > 0 && groupIds.every((id) => state.selectedIds.has(id));
-    btn.classList.toggle('on', isLit);
+    btn.classList.toggle('on', isGroupLit(btn.dataset.filter));
   });
   document.getElementById('btn-custom')?.classList.toggle('on', state.customManual);
   const disp = document.getElementById('player-count-display');
@@ -258,13 +403,17 @@ function weightedPick(candidates) {
 
 function drawMatch() {
   const data = state.data;
-  if (!data) return { success: false, error: 'Dữ liệu nhân vật chưa tải xong.' };
+  if (!data) return { success: false, error: t('err_data_not_ready') };
   const byId = new Map(data.characters.map((c) => [c.id, c]));
   const pool = [...state.selectedIds].map((id) => byId.get(id)).filter(Boolean);
   const playerCount = state.playerCount;
+  const guestCount = guestCountForPlayers(playerCount);
 
-  if (pool.length < playerCount) {
-    return { success: false, error: `Pool hiện có ${pool.length} lá, chưa đủ cho ${playerCount} người chơi.` };
+  if (pool.length < guestCount) {
+    return {
+      success: false,
+      error: t('err_pool_short', { pool: pool.length, guests: guestCount, players: playerCount })
+    };
   }
 
   for (let attempt = 0; attempt < 400; attempt++) {
@@ -305,23 +454,23 @@ function drawMatch() {
     };
 
     const remaining = [...pool];
-    while (deck.length < playerCount && remaining.length > 0) {
+    while (deck.length < guestCount && remaining.length > 0) {
       const picked = state.mode === 'explore' ? weightedPick(remaining) : pickRandom(shuffle(remaining));
       const idx = remaining.findIndex((c) => c.id === picked.id);
       if (idx >= 0) remaining.splice(idx, 1);
       if (addChar(picked, false)) resolveRequires();
     }
 
-    if (deck.length === playerCount && validateDeck(deck, data).valid) {
+    if (deck.length === guestCount && validateDeck(deck, data).valid) {
       const entries = deck.map((c) => ({
         id: c.id,
         key: playtimeKeyFor(c.id),
         counted: !pulledByRequires.has(c.id)
       }));
-      return { success: true, deck, entries, attempts: attempt + 1 };
+      return { success: true, deck, entries, playerCount, guestCount, attempts: attempt + 1 };
     }
   }
-  return { success: false, error: 'Không bốc được ván hợp lệ với pool hiện tại.' };
+  return { success: false, error: t('err_no_deck') };
 }
 
 function renderMatchScene(result, { refundPrevious = false } = {}) {
@@ -334,8 +483,9 @@ function renderMatchScene(result, { refundPrevious = false } = {}) {
     refundPlaytime(state.currentDeckEntries);
   }
 
-  const modeLabel = state.mode === 'explore' ? 'Khám phá' : 'Ngẫu nhiên';
-  if (statusEl) statusEl.textContent = `Pool: ${state.selectedIds.size} lá · Chế độ: ${modeLabel}`;
+  const modeLabel = state.mode === 'explore' ? t('mode_explore') : t('mode_random');
+  const guestCount = guestCountForPlayers(state.playerCount);
+  if (statusEl) statusEl.textContent = `Pool: ${state.selectedIds.size} · ${state.playerCount}P → ${guestCount} khách · ${modeLabel}`;
   if (metaEl) metaEl.innerHTML = '';
   if (cardsEl) cardsEl.innerHTML = '';
   if (errEl) errEl.textContent = '';
@@ -353,9 +503,9 @@ function renderMatchScene(result, { refundPrevious = false } = {}) {
   const maskedCount = result.deck.filter((c) => c.tags?.includes('masked')).length;
   if (metaEl) {
     metaEl.innerHTML = `
-      <span class="chip-note">${result.deck.length} nhân vật</span>
+      <span class="chip-note">${result.deck.length} khách</span>
       <span class="chip-note">Masked: ${maskedCount}</span>
-      ${hasMummy ? '<span class="chip-note">Bật luật Khiêu vũ</span>' : ''}
+      ${hasMummy ? '<span class="chip-note">Dance</span>' : ''}
     `;
   }
 
@@ -371,11 +521,27 @@ function renderMatchScene(result, { refundPrevious = false } = {}) {
   }
 
   const skippedNames = result.entries.filter((e) => !e.counted).map((e) => e.id);
-  state.lastSummaryLog = `Ván (${modeLabel}, ${result.attempts} lượt thử): ${result.deck.map((c) => c.name).join(', ')}${skippedNames.length ? ` · Bỏ cộng REQUIRES: ${skippedNames.join(', ')}` : ''}`;
+  state.lastSummaryLog = `(${state.playerCount}P→${result.guestCount}G, ${modeLabel}, ${result.attempts} tries): ${result.deck.map((c) => c.name).join(', ')}${skippedNames.length ? ` · Skip REQUIRES: ${skippedNames.join(', ')}` : ''}`;
 }
 
-async function runMatch({ refundPrevious = false } = {}) {
+async function runMatch({ refundPrevious = false, fromPool = false } = {}) {
   if (state.isDrawing) return;
+
+  const guestCount = guestCountForPlayers(state.playerCount);
+  if (fromPool) {
+    if (!state.data) {
+      showCenterToast(t('err_data_not_ready'), { force: true, isError: true });
+      return;
+    }
+    if (state.selectedIds.size < guestCount) {
+      showCenterToast(
+        t('err_pool_short', { pool: state.selectedIds.size, guests: guestCount, players: state.playerCount }),
+        { force: true, isError: true }
+      );
+      return;
+    }
+  }
+
   state.isDrawing = true;
   const loaderEl = document.getElementById('mask-loader');
   const cardsEl = document.getElementById('match-cards');
@@ -401,8 +567,8 @@ function renderDebugScene() {
   const tableEl = document.getElementById('debug-table');
 
   const totalPlays = Object.values(state.playtime).reduce((a, b) => a + Number(b || 0), 0);
-  if (summaryEl) summaryEl.textContent = `Tổng lượt ghi nhận: ${totalPlays}`;
-  if (logEl) logEl.textContent = state.lastSummaryLog || 'Chưa có ván nào.';
+  if (summaryEl) summaryEl.textContent = `Total: ${totalPlays}`;
+  if (logEl) logEl.textContent = state.lastSummaryLog || '-';
   if (tableEl) {
     tableEl.innerHTML = state.orderedChars
       .map((c) => {
@@ -443,17 +609,17 @@ function bindEvents() {
     state.mode = 'random';
     document.getElementById('mode-random')?.classList.add('active');
     document.getElementById('mode-explore')?.classList.remove('active');
-    showTip('Chọn nhân vật một cách ngẫu nhiên.');
+    showCenterToast(t('tip_random'));
   });
 
   document.getElementById('mode-explore')?.addEventListener('click', () => {
     state.mode = 'explore';
     document.getElementById('mode-explore')?.classList.add('active');
     document.getElementById('mode-random')?.classList.remove('active');
-    showTip('Ưu tiên chọn nhân vật mới.');
+    showCenterToast(t('tip_explore'));
   });
 
-  document.getElementById('btn-start-match')?.addEventListener('click', () => runMatch({ refundPrevious: false }));
+  document.getElementById('btn-start-match')?.addEventListener('click', () => runMatch({ refundPrevious: false, fromPool: true }));
   document.getElementById('btn-reroll')?.addEventListener('click', () => runMatch({ refundPrevious: true }));
   document.getElementById('btn-rematch')?.addEventListener('click', () => runMatch({ refundPrevious: false }));
   document.getElementById('btn-back-pool')?.addEventListener('click', () => showScene('scene-pool'));
@@ -461,23 +627,26 @@ function bindEvents() {
   document.getElementById('btn-open-settings')?.addEventListener('click', () => showScene('scene-settings'));
   document.getElementById('btn-close-settings')?.addEventListener('click', () => showScene('scene-pool'));
 
-  document.querySelectorAll('#bgm-group .seg-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.settings.bgm = btn.dataset.bgm;
-      saveSettings();
-      applySettingsUI();
-    });
+  document.getElementById('bgm-slider')?.addEventListener('input', (e) => {
+    state.settings.bgmVolume = Number(e.target.value);
+    saveSettings();
+    applySettingsUI();
   });
-  document.querySelectorAll('#fx-group .seg-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.settings.fx = btn.dataset.fx;
-      saveSettings();
-      applySettingsUI();
-    });
+  document.getElementById('fx-slider')?.addEventListener('input', (e) => {
+    state.settings.sfxVolume = Number(e.target.value);
+    saveSettings();
+    applySettingsUI();
   });
   document.querySelectorAll('#tips-group .seg-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.settings.tips = btn.dataset.tips;
+      saveSettings();
+      applySettingsUI();
+    });
+  });
+  document.querySelectorAll('#lang-group .seg-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.settings.lang = btn.dataset.lang;
       saveSettings();
       applySettingsUI();
     });
@@ -499,12 +668,12 @@ async function init() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js')
       .then(() => {
-        const el = document.getElementById('sw-status');
-        if (el) el.textContent = '✅ Offline ready';
+        state.swStatusKey = 'offline_ready';
+        applyLanguage();
       })
       .catch(() => {
-        const el = document.getElementById('sw-status');
-        if (el) el.textContent = '⚠️ SW error';
+        state.swStatusKey = 'sw_error';
+        applyLanguage();
       });
   }
 
@@ -527,9 +696,16 @@ async function init() {
           <img src="${imagePathFor(char)}" alt="${char.name}" loading="lazy" />
           <span class="char-name">${char.name}</span>
         `;
+        const img = tile.querySelector('img');
+        img?.addEventListener('error', () => {
+          img.dataset.failed = '1';
+          tile.title = `Missing: ${imagePathFor(char)}`;
+        }, { once: true });
+
         tile.addEventListener('click', () => {
           if (state.selectedIds.has(char.id)) state.selectedIds.delete(char.id);
           else state.selectedIds.add(char.id);
+          state.manualThumbOverrideIds.add(char.id);
           state.customManual = true;
           syncPoolUI();
         });
@@ -540,8 +716,8 @@ async function init() {
     state.selectedIds = new Set(state.orderedChars.map((c) => c.id));
     syncPoolUI();
   } catch (err) {
-    const el = document.getElementById('sw-status');
-    if (el) el.textContent = '❌ Lỗi tải dữ liệu';
+    state.swStatusKey = 'data_error';
+    applyLanguage();
     console.error(err);
   }
 }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Masquerade Randomizer</title>
+  <title data-i18n="app_title">Masquerade Randomizer</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -12,19 +12,19 @@
 </head>
 <body>
   <div id="app" class="app">
-    <div id="tip-toast" class="tip-toast" aria-live="polite"></div>
+    <div id="center-toast" class="center-toast" aria-live="polite"></div>
 
     <!-- SCENE 1: POOL & MODE -->
     <section id="scene-pool" class="scene active" aria-label="Chọn pool nhân vật">
       <header class="top-bar">
         <div class="brand">
-          <h1>🎭 Masquerade</h1>
-          <span id="sw-status" class="muted-status">Offline check...</span>
+          <h1 data-i18n="brand">🎭 Masquerade</h1>
+          <span id="sw-status" class="muted-status" data-i18n="offline_check">Offline check...</span>
         </div>
         <div class="mode-switch" role="group" aria-label="Chế độ chơi">
-          <button id="mode-random" class="mode-btn active" data-mode="random" type="button">NGẪU NHIÊN</button>
-          <button id="mode-explore" class="mode-btn" data-mode="explore" type="button">KHÁM PHÁ</button>
-          <button id="btn-open-debug" class="debug-pill hidden" type="button">DEBUG</button>
+          <button id="mode-random" class="mode-btn active" data-mode="random" data-i18n="mode_random" type="button">NGẪU NHIÊN</button>
+          <button id="mode-explore" class="mode-btn" data-mode="explore" data-i18n="mode_explore" type="button">KHÁM PHÁ</button>
+          <button id="btn-open-debug" class="debug-pill hidden" data-i18n="debug_btn" type="button">DEBUG</button>
           <button id="btn-open-settings" class="gear-btn" type="button" title="Tùy chỉnh" aria-label="Tùy chỉnh">⚙</button>
         </div>
       </header>
@@ -33,24 +33,24 @@
 
       <footer class="pool-matrix" aria-label="Bộ lọc 3x5">
         <!-- Row 1 -->
-        <button class="bin-btn red" data-filter="set:dracula" type="button">DRACULA</button>
-        <button class="bin-btn gold" data-filter="set:mummy" type="button">MUMMY</button>
-        <button id="btn-reset" class="bin-btn blue" type="button">RESET</button>
+        <button class="bin-btn red" data-filter="set:dracula" data-i18n="set_dracula" type="button">DRACULA</button>
+        <button class="bin-btn gold" data-filter="set:mummy" data-i18n="set_mummy" type="button">MUMMY</button>
+        <button id="btn-reset" class="bin-btn blue" data-i18n="btn_reset" type="button">RESET</button>
 
         <!-- Row 2 -->
-        <button class="bin-btn red" data-filter="dracula:base" type="button">BASIC</button>
-        <button class="bin-btn gold" data-filter="mummy:base" type="button">BASIC</button>
-        <button class="bin-btn gray" data-filter="tier:base" type="button">BASIC</button>
+        <button class="bin-btn red" data-filter="dracula:base" data-i18n="tier_basic" type="button">BASIC</button>
+        <button class="bin-btn gold" data-filter="mummy:base" data-i18n="tier_basic" type="button">BASIC</button>
+        <button class="bin-btn gray" data-filter="tier:base" data-i18n="tier_basic" type="button">BASIC</button>
 
         <!-- Row 3 -->
-        <button class="bin-btn red" data-filter="dracula:advance" type="button">ADVANCE</button>
-        <button class="bin-btn gold" data-filter="mummy:advance" type="button">ADVANCE</button>
-        <button class="bin-btn gray" data-filter="tier:advance" type="button">ADVANCE</button>
+        <button class="bin-btn red" data-filter="dracula:advance" data-i18n="tier_advance" type="button">ADVANCE</button>
+        <button class="bin-btn gold" data-filter="mummy:advance" data-i18n="tier_advance" type="button">ADVANCE</button>
+        <button class="bin-btn gray" data-filter="tier:advance" data-i18n="tier_advance" type="button">ADVANCE</button>
 
         <!-- Row 4 -->
-        <button class="bin-btn red" data-filter="dracula:promo" type="button">PROMO</button>
-        <button class="bin-btn gold" data-filter="mummy:promo" type="button">PROMO</button>
-        <button class="bin-btn gray" data-filter="tier:promo" type="button">PROMO</button>
+        <button class="bin-btn red" data-filter="dracula:promo" data-i18n="tier_promo" type="button">PROMO</button>
+        <button class="bin-btn gold" data-filter="mummy:promo" data-i18n="tier_promo" type="button">PROMO</button>
+        <button class="bin-btn gray" data-filter="tier:promo" data-i18n="tier_promo" type="button">PROMO</button>
 
         <!-- Row 5 -->
         <div class="stepper-box" aria-label="Số người chơi">
@@ -58,8 +58,8 @@
           <span id="player-count-display" class="step-value">7</span>
           <button id="btn-player-plus" class="step-btn" type="button" aria-label="Tăng người chơi">+</button>
         </div>
-        <button id="btn-custom" class="bin-btn lavender" type="button">CUSTOM</button>
-        <button id="btn-start-match" class="bin-btn orange" type="button">VÁN MỚI!</button>
+        <button id="btn-custom" class="bin-btn lavender" data-i18n="btn_custom" type="button">CUSTOM</button>
+        <button id="btn-start-match" class="bin-btn orange" data-i18n="btn_new_match" type="button">VÁN MỚI!</button>
       </footer>
     </section>
 
@@ -74,7 +74,7 @@
             <span class="mask-3d mask-a">🎭</span>
             <span class="mask-3d mask-b">🪭</span>
           </div>
-          <span class="loader-text">Đang chọn dàn khách...</span>
+          <span class="loader-text" data-i18n="loading_match">Đang chọn dàn khách...</span>
         </div>
         <div id="match-cards" class="match-cards"></div>
       </div>
@@ -82,21 +82,21 @@
       <p id="match-error" class="error-text"></p>
 
       <div class="match-actions">
-        <button id="btn-reroll" class="util-btn reroll-btn" type="button">CHỌN LẠI</button>
+        <button id="btn-reroll" class="util-btn reroll-btn" data-i18n="btn_reroll" type="button">CHỌN LẠI</button>
         <button id="btn-back-pool" class="icon-btn" type="button" title="Về chọn pool" aria-label="Về chọn pool">↺</button>
-        <button id="btn-rematch" class="primary-btn" type="button">VÁN MỚI!</button>
+        <button id="btn-rematch" class="primary-btn" data-i18n="btn_new_match" type="button">VÁN MỚI!</button>
       </div>
     </section>
 
     <!-- SCENE 3: DEBUG -->
     <section id="scene-debug" class="scene" aria-label="Debug Playtime">
       <header class="debug-header">
-        <h2>🛠️ Debug Playtime</h2>
-        <button id="btn-close-debug" class="util-btn" type="button">← ĐÓNG</button>
+        <h2 data-i18n="debug_title">🛠️ Debug Playtime</h2>
+        <button id="btn-close-debug" class="util-btn" data-i18n="btn_close" type="button">← ĐÓNG</button>
       </header>
       <div class="debug-toolbar">
         <span id="debug-summary" class="muted-status"></span>
-        <button id="btn-clear-playtime" class="danger-btn" type="button">Xóa playtime</button>
+        <button id="btn-clear-playtime" class="danger-btn" data-i18n="btn_clear_pt" type="button">Xóa playtime</button>
       </div>
       <div id="debug-last-log" class="debug-note"></div>
       <div id="debug-table" class="debug-table"></div>
@@ -105,33 +105,36 @@
     <!-- SCENE 4: TÙY CHỈNH -->
     <section id="scene-settings" class="scene" aria-label="Tùy chỉnh">
       <header class="debug-header">
-        <h2>⚙ TÙY CHỈNH</h2>
-        <button id="btn-close-settings" class="util-btn" type="button">← ĐÓNG</button>
+        <h2 data-i18n="settings_title">⚙ TÙY CHỈNH</h2>
+        <button id="btn-close-settings" class="util-btn" data-i18n="btn_close" type="button">← ĐÓNG</button>
       </header>
 
-      <div class="settings-list">
-        <div class="setting-card">
-          <div class="setting-title">a. Nhạc nền (Background music)</div>
-          <div class="seg-group" id="bgm-group">
-            <button class="seg-btn" data-bgm="loud" type="button">TO</button>
-            <button class="seg-btn" data-bgm="quiet" type="button">NHỎ</button>
-            <button class="seg-btn" data-bgm="off" type="button">TẮT</button>
-          </div>
+      <div class="settings-center">
+        <div class="setting-inline-row">
+          <label for="bgm-slider" class="setting-label" data-i18n="opt_music">NHẠC</label>
+          <input id="bgm-slider" class="vol-slider" type="range" min="0" max="100" step="1" value="0" />
+          <span id="bgm-val" class="vol-val">0%</span>
         </div>
 
-        <div class="setting-card">
-          <div class="setting-title">b. Hiệu ứng khi bấm nút</div>
-          <div class="seg-group" id="fx-group">
-            <button class="seg-btn" data-fx="on" type="button">BẬT</button>
-            <button class="seg-btn" data-fx="off" type="button">TẮT</button>
-          </div>
+        <div class="setting-inline-row">
+          <label for="fx-slider" class="setting-label" data-i18n="opt_sfx">TIẾNG</label>
+          <input id="fx-slider" class="vol-slider" type="range" min="0" max="100" step="1" value="60" />
+          <span id="fx-val" class="vol-val">60%</span>
         </div>
 
-        <div class="setting-card">
-          <div class="setting-title">c. Tips</div>
+        <div class="setting-inline-row has-seg">
+          <span class="setting-label" data-i18n="opt_tips">TIPS</span>
           <div class="seg-group" id="tips-group">
-            <button class="seg-btn" data-tips="on" type="button">BẬT</button>
-            <button class="seg-btn" data-tips="off" type="button">TẮT</button>
+            <button class="seg-btn" data-tips="on" data-i18n="state_on" type="button">BẬT</button>
+            <button class="seg-btn" data-tips="off" data-i18n="state_off" type="button">TẮT</button>
+          </div>
+        </div>
+
+        <div class="setting-inline-row has-seg">
+          <span class="setting-label" data-i18n="opt_lang">NGÔN NGỮ</span>
+          <div class="seg-group" id="lang-group">
+            <button class="seg-btn" data-lang="vi" type="button">VIỆT</button>
+            <button class="seg-btn" data-lang="en" type="button">ENGLISH</button>
           </div>
         </div>
       </div>

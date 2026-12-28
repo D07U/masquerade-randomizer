@@ -41,24 +41,35 @@ html, body {
 .scene.active { display: flex; }
 .hidden { display: none !important; }
 
-/* Tip toast: 1s hold + 1s fade */
-.tip-toast {
+/* Căn giữa màn hình, cỡ chữ bằng .char-name ở Scene #1, in đậm */
+.center-toast {
   position: fixed;
+  top: 50%;
   left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%);
-  z-index: 90;
+  transform: translate(-50%, -50%);
+  z-index: 120;
   pointer-events: none;
-  background: rgba(28, 23, 38, 0.96);
-  border: 1px solid rgba(196, 167, 255, 0.55);
+  max-width: min(86vw, 520px);
+  background: rgba(24, 19, 34, 0.96);
+  border: 1px solid rgba(196, 167, 255, 0.75);
   color: var(--text);
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 0.78rem;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: clamp(0.54rem, 1.1vw, 0.66rem);
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.25;
   opacity: 0;
   transition: opacity 1s ease;
 }
-.tip-toast.show { opacity: 1; transition: opacity 0.15s ease; }
+.center-toast.error {
+  border-color: rgba(255, 154, 163, 0.95);
+  color: #ffb3ba;
+}
+.center-toast.show {
+  opacity: 1;
+  transition: opacity 0.12s ease;
+}
 
 .top-bar, .debug-header {
   flex: 0 0 auto;
@@ -86,7 +97,6 @@ html, body {
 .debug-pill { border-color: rgba(196,167,255,0.45); color: var(--lavender); }
 .gear-btn { width: 30px; height: 30px; padding: 0; font-size: 0.95rem; display: grid; place-items: center; }
 
-/* Grid 3x9 fits remaining viewport height without vertical scroll */
 .char-grid {
   flex: 1 1 auto;
   min-height: 0;
@@ -144,7 +154,6 @@ html, body {
   text-align: center;
 }
 
-/* 3 columns x 5 rows button matrix */
 .pool-matrix {
   flex: 0 0 auto;
   display: grid;
@@ -201,10 +210,7 @@ html, body {
 }
 .step-value { text-align: center; font-weight: 800; font-size: 0.85rem; }
 
-/* Button press FX */
-.app.fx-enabled .tap-fx {
-  animation: tapPulse 0.24s ease;
-}
+.app.fx-enabled .tap-fx { animation: tapPulse 0.24s ease; }
 @keyframes tapPulse {
   0% { transform: scale(0.95); filter: brightness(1.25); }
   100% { transform: scale(1); filter: brightness(1); }
@@ -267,7 +273,7 @@ html, body {
 .match-card img { flex: 1 1 auto; min-height: 0; width: 100%; object-fit: cover; border-radius: 5px; }
 .match-card .name { font-size: 0.72rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
 .match-card .sub { font-size: 0.62rem; color: var(--muted); }
-.error-text { color: #ff9aa3; text-align: center; font-size: 0.84rem; }
+.error-text { color: #ff9aa3; text-align: center; font-size: 0.84rem; min-height: 1.1em; flex: 0 0 auto; }
 
 .match-actions { flex: 0 0 auto; display: flex; align-items: stretch; gap: 7px; }
 .reroll-btn { flex: 1 1 0; padding: 11px 10px; }
@@ -283,7 +289,7 @@ html, body {
 }
 .match-actions .primary-btn { flex: 1.25 1 0; background: var(--orange); color: #1d1006; border-color: transparent; }
 
-/* Scene 3 & 4 */
+/* Scene 3 */
 .debug-toolbar { display: flex; justify-content: space-between; align-items: center; flex: 0 0 auto; }
 .danger-btn { border-color: rgba(217,75,87,0.5); color: #ff9aa3; }
 .debug-note { background: var(--panel); padding: 8px 10px; border-radius: 8px; font-size: 0.78rem; color: var(--lavender); flex: 0 0 auto; }
@@ -298,18 +304,34 @@ html, body {
 }
 .debug-row { display: flex; justify-content: space-between; background: var(--panel); padding: 6px 9px; border-radius: 6px; font-size: 0.75rem; }
 
-.settings-list { display: flex; flex-direction: column; gap: 10px; }
-.setting-card {
+/* Scene 4 */
+.settings-center {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.setting-inline-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 96px 1fr 48px;
+  align-items: center;
+  gap: 12px;
   background: var(--panel);
   border: 1px solid rgba(255,255,255,0.1);
   border-radius: 10px;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  padding: 12px 14px;
 }
-.setting-title { font-size: 0.86rem; font-weight: 700; }
-.seg-group { display: flex; gap: 6px; }
+.setting-inline-row.has-seg { grid-template-columns: 96px 1fr; }
+.setting-label { font-size: 0.82rem; font-weight: 800; color: var(--lavender); text-align: left; }
+.vol-slider { width: 100%; accent-color: var(--lavender); cursor: pointer; }
+.vol-val { font-size: 0.78rem; font-weight: 700; text-align: right; color: var(--text); }
+.seg-group { display: flex; gap: 6px; width: 100%; }
 .seg-btn {
   flex: 1 1 0;
   padding: 8px;
