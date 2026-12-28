@@ -27,6 +27,18 @@ const state = {
   isDrawing: false
 };
 
+function loadPlaytime() {
+  try {
+    return JSON.parse(localStorage.getItem(PLAYTIME_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function savePlaytime() {
+  localStorage.setItem(PLAYTIME_KEY, JSON.stringify(state.playtime));
+}
+
 function refundPlaytime(ids) {
   if (!ids?.length) return;
   for (const id of ids) {
@@ -45,100 +57,6 @@ function recordPlaytime(deck) {
   savePlaytime();
 }
 
-function renderMatchScene(result, { refundPrevious = false } = {}) {
-  const statusEl = document.getElementById('match-status');
-  const metaEl = document.getElementById('match-meta');
-  const cardsEl = document.getElementById('match-cards');
-  const errEl = document.getElementById('match-error');
-
-  if (refundPrevious && state.mode === 'explore') {
-    refundPlaytime(state.currentDeckIds);
-  }
-
-  const modeLabel = state.mode === 'explore' ? 'Khám phá' : 'Ngẫu nhiên';
-  if (statusEl) {
-    statusEl.textContent = `Pool: ${state.selectedIds.size} lá · Chế độ: ${modeLabel}`;
-  }
-  if (metaEl) metaEl.innerHTML = '';
-  if (cardsEl) cardsEl.innerHTML = '';
-  if (errEl) errEl.textContent = '';
-
-  if (!result.success) {
-    state.currentDeckIds = [];
-    if (errEl) errEl.textContent = result.error;
-    return;
-  }
-
-  recordPlaytime(result.deck);
-  state.currentDeckIds = result.deck.map((c) => c.id);
-
-  const hasMummy = result.deck.some((c) => c.set === 'mummy');
-  const maskedCount = result.deck.filter((c) => c.tags?.includes('masked')).length;
-  if (metaEl) {
-    metaEl.innerHTML = `
-      <span class="chip-note">${result.deck.length} nhân vật</span>
-      <span class="chip-note">Masked: ${maskedCount}</span>
-      ${hasMummy ? '<span class="chip-note">Bật luật Khiêu vũ</span>' : ''}
-    `;
-  }
-
-  for (const char of result.deck) {
-    const card = document.createElement('div');
-    card.className = 'match-card';
-    card.innerHTML = `
-      <img src="${imagePathFor(char)}" alt="${char.name}" loading="lazy" />
-      <div class="name">${char.name}</div>
-      <div class="sub">${char.set} · ${char.tier}</div>
-    `;
-    cardsEl?.appendChild(card);
-  }
-
-  state.lastDebugLog = {
-    mode: state.mode,
-    refundedPrevious: refundPrevious,
-    attempts: result.attempts,
-    pickedIds: state.currentDeckIds,
-    playtimeSnapshot: result.deck.map((c) => ({
-      id: c.id,
-      playtime: state.playtime[c.id] || 0,
-      weight: Number(exploreWeight(c.id).toFixed(3))
-    }))
-  };
-}
-
-async function runMatch({ refundPrevious = false } = {}) {
-  if (state.isDrawing) return;
-  state.isDrawing = true;
-
-  const loaderEl = document.getElementById('mask-loader');
-  const cardsEl = document.getElementById('match-cards');
-  const errEl = document.getElementById('match-error');
-
-  showScene('scene-match');
-  if (errEl) errEl.textContent = '';
-  if (cardsEl) cardsEl.innerHTML = '';
-  loaderEl?.classList.remove('hidden');
-
-  await new Promise((r) => setTimeout(r, 260));
-  const result = drawMatch();
-  renderMatchScene(result, { refundPrevious });
-
-  loaderEl?.classList.add('hidden');
-  state.isDrawing = false;
-}
-
-function loadPlaytime() {
-  try {
-    return JSON.parse(localStorage.getItem(PLAYTIME_KEY) || '{}');
-  } catch {
-    return {};
-  }
-}
-
-function savePlaytime() {
-  localStorage.setItem(PLAYTIME_KEY, JSON.stringify(state.playtime));
-}
-
 /**
  * Thứ tự lưới 27 lá (3x9):
  * Dracula (base -> advance) -> Dracula promo -> Mummy promo (đảo) -> Mummy (advance -> base đảo)
@@ -152,7 +70,6 @@ function orderCharactersForGrid(characters) {
     .filter((c) => c.set === 'mummy' && c.tier === 'promo')
     .reverse();
 
-  // Giữ notm_mirror ở cụm promo/đầu Mummy nếu có
   const mirror = byId.get('notm_mirror');
   const mummyMain = characters
     .filter((c) => c.set === 'mummy' && c.tier !== 'promo' && c.id !== 'notm_mirror')
@@ -166,7 +83,6 @@ function orderCharactersForGrid(characters) {
     ...mummyMain
   ];
 
-  // Fallback nếu còn sót nhân vật nào
   const seen = new Set(ordered.map((c) => c.id));
   for (const c of characters) {
     if (!seen.has(c.id)) ordered.push(c);
@@ -258,6 +174,9 @@ function weightedPick(candidates) {
 
 function drawMatch() {
   const data = state.data;
+  if (!data) {
+    return { success: false, error: 'Dữ liệu nhân vật chưa tải xong.' };
+  }
   const byId = new Map(data.characters.map((c) => [c.id, c]));
   const pool = [...state.selectedIds].map((id) => byId.get(id)).filter(Boolean);
   const playerCount = Math.max(3, Number(document.getElementById('player-count')?.value || 7));
@@ -326,11 +245,15 @@ function drawMatch() {
   return { success: false, error: 'Không bốc được ván hợp lệ với pool hiện tại. Thử mở rộng thêm lá.' };
 }
 
-function renderMatchScene(result) {
+function renderMatchScene(result, { refundPrevious = false } = {}) {
   const statusEl = document.getElementById('match-status');
   const metaEl = document.getElementById('match-meta');
   const cardsEl = document.getElementById('match-cards');
   const errEl = document.getElementById('match-error');
+
+  if (refundPrevious && state.mode === 'explore') {
+    refundPlaytime(state.currentDeckIds);
+  }
 
   const modeLabel = state.mode === 'explore' ? 'Khám phá' : 'Ngẫu nhiên';
   if (statusEl) {
@@ -341,9 +264,13 @@ function renderMatchScene(result) {
   if (errEl) errEl.textContent = '';
 
   if (!result.success) {
+    state.currentDeckIds = [];
     if (errEl) errEl.textContent = result.error;
     return;
   }
+
+  recordPlaytime(result.deck);
+  state.currentDeckIds = result.deck.map((c) => c.id);
 
   const hasMummy = result.deck.some((c) => c.set === 'mummy');
   const maskedCount = result.deck.filter((c) => c.tags?.includes('masked')).length;
@@ -356,9 +283,6 @@ function renderMatchScene(result) {
   }
 
   for (const char of result.deck) {
-    if (state.mode === 'explore') {
-      state.playtime[char.id] = Number(state.playtime[char.id] || 0) + 1;
-    }
     const card = document.createElement('div');
     card.className = 'match-card';
     card.innerHTML = `
@@ -369,20 +293,38 @@ function renderMatchScene(result) {
     cardsEl?.appendChild(card);
   }
 
-  if (state.mode === 'explore') {
-    savePlaytime();
-  }
-
   state.lastDebugLog = {
     mode: state.mode,
+    refundedPrevious: refundPrevious,
     attempts: result.attempts,
-    pickedIds: result.deck.map((c) => c.id),
+    pickedIds: state.currentDeckIds,
     playtimeSnapshot: result.deck.map((c) => ({
       id: c.id,
       playtime: state.playtime[c.id] || 0,
       weight: Number(exploreWeight(c.id).toFixed(3))
     }))
   };
+}
+
+async function runMatch({ refundPrevious = false } = {}) {
+  if (state.isDrawing) return;
+  state.isDrawing = true;
+
+  const loaderEl = document.getElementById('mask-loader');
+  const cardsEl = document.getElementById('match-cards');
+  const errEl = document.getElementById('match-error');
+
+  showScene('scene-match');
+  if (errEl) errEl.textContent = '';
+  if (cardsEl) cardsEl.innerHTML = '';
+  loaderEl?.classList.remove('hidden');
+
+  await new Promise((r) => setTimeout(r, 260));
+  const result = drawMatch();
+  renderMatchScene(result, { refundPrevious });
+
+  loaderEl?.classList.add('hidden');
+  state.isDrawing = false;
 }
 
 function renderDebugScene() {
@@ -407,12 +349,6 @@ function renderDebugScene() {
       })
       .join('');
   }
-}
-
-function startNewMatch() {
-  const result = drawMatch();
-  renderMatchScene(result);
-  showScene('scene-match');
 }
 
 function bindEvents() {
@@ -465,34 +401,40 @@ async function init() {
   }
 
   bindEvents();
-  state.data = await loadMasqueradeData('./masquerade_data.json');
-  state.orderedChars = orderCharactersForGrid(state.data.characters);
 
-  const gridEl = document.getElementById('grid-27');
-  if (gridEl) {
-    gridEl.innerHTML = '';
-    for (const char of state.orderedChars) {
-      const tile = document.createElement('button');
-      tile.type = 'button';
-      tile.className = 'char-tile';
-      tile.dataset.id = char.id;
-      tile.innerHTML = `
-        <img src="${imagePathFor(char)}" alt="${char.name}" loading="lazy" />
-        <span class="char-name">${char.name}</span>
-      `;
-      tile.addEventListener('click', () => {
-        if (state.selectedIds.has(char.id)) state.selectedIds.delete(char.id);
-        else state.selectedIds.add(char.id);
-        state.customManual = true;
-        syncPoolUI();
-      });
-      gridEl.appendChild(tile);
+  try {
+    state.data = await loadMasqueradeData('./masquerade_data.json');
+    state.orderedChars = orderCharactersForGrid(state.data.characters);
+
+    const gridEl = document.getElementById('grid-27');
+    if (gridEl) {
+      gridEl.innerHTML = '';
+      for (const char of state.orderedChars) {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = 'char-tile';
+        tile.dataset.id = char.id;
+        tile.innerHTML = `
+          <img src="${imagePathFor(char)}" alt="${char.name}" loading="lazy" />
+          <span class="char-name">${char.name}</span>
+        `;
+        tile.addEventListener('click', () => {
+          if (state.selectedIds.has(char.id)) state.selectedIds.delete(char.id);
+          else state.selectedIds.add(char.id);
+          state.customManual = true;
+          syncPoolUI();
+        });
+        gridEl.appendChild(tile);
+      }
     }
-  }
 
-  // Mặc định bật toàn bộ 27 lá để mở app là dùng được ngay
-  state.selectedIds = new Set(state.orderedChars.map((c) => c.id));
-  syncPoolUI();
+    state.selectedIds = new Set(state.orderedChars.map((c) => c.id));
+    syncPoolUI();
+  } catch (err) {
+    const el = document.getElementById('sw-status');
+    if (el) el.textContent = '❌ Lỗi tải dữ liệu';
+    console.error(err);
+  }
 }
 
 init();
