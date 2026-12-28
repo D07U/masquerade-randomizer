@@ -15,7 +15,7 @@ export default {
   tier_promo: 'PROMO',
   btn_custom: 'CUSTOM',
   btn_new_match: 'NEW GAME!',
-  btn_reroll: 'REPICK',
+  btn_reroll: 'DRAFT AGAIN...',
 
   loading_match: 'The Guests are coming...',
   guest_word: 'GUEST',
@@ -27,9 +27,9 @@ export default {
   dance_private: 'PRIVATE',
   masked_word: 'HIDE FACE',
 
-  debug_title: '🛠️ Debug Playtime',
+  debug_title: '🛠️ DEBUG',
   btn_close: '← BACK',
-  btn_clear_pt: 'CLEAR PLAYTIME',
+  btn_clear_pt: 'CLEAR PLAYTIMES',
 
   settings_title: '⚙ SETTINGS',
   opt_music: 'MUSIC',

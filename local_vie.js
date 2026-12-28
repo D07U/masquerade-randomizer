@@ -1,11 +1,11 @@
 export default {
-  app_title: 'Masquerade Randomizer',
+  app_title: 'Bộ Soạn Thẻ - Dạ Vũ',
   sw_error: '⚠️ SW error',
   data_error: '❌ Lỗi tải dữ liệu',
 
   mode_random: 'NGẪU NHIÊN',
   mode_explore: 'KHÁM PHÁ',
-  debug_btn: 'DEBUG',
+  debug_btn: 'KIỂM LỖI',
 
   set_dracula: 'BÁ TƯỚC',
   set_mummy: 'XÁC ƯỚP',
@@ -15,7 +15,7 @@ export default {
   tier_promo: 'QUẢNG BÁ',
   btn_custom: 'PHÁ CÁCH',
   btn_new_match: 'VÁN MỚI!',
-  btn_reroll: 'TUYỂN LẠI',
+  btn_reroll: 'TUYỂN LẠI...',
 
   loading_match: 'Các vị khách đang vào chỗ...',
   guest_word: 'VỊ KHÁCH',
@@ -27,9 +27,9 @@ export default {
   dance_private: 'RIÊNG TƯ',
   masked_word: 'GIẤU MẶT',
 
-  debug_title: '🛠️ Debug Playtime',
+  debug_title: '🛠️ KIỂM LỖI',
   btn_close: '← QUAY VỀ',
-  btn_clear_pt: 'Xóa playtime',
+  btn_clear_pt: 'XÓA PLAYTIMES',
 
   settings_title: '⚙ TÙY CHỈNH',
   opt_music: 'NHẠC',
