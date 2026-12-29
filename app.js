@@ -11,11 +11,9 @@ const FALLBACK_I18N = {
     app_title: 'Bộ Soạn Thẻ - Dạ Vũ',
     sw_error: '⚠️ SW error',
     data_error: '❌ Lỗi tải dữ liệu',
-
     mode_random: 'NGẪU NHIÊN',
     mode_explore: 'KHÁM PHÁ',
     debug_btn: 'KIỂM LỖI',
-
     set_dracula: 'BÁ TƯỚC',
     set_mummy: 'XÁC ƯỚP',
     btn_reset: 'BỎ CHỌN',
@@ -25,7 +23,6 @@ const FALLBACK_I18N = {
     btn_custom: 'PHÁ CÁCH',
     btn_new_match: 'VÁN MỚI!',
     btn_reroll: 'TUYỂN LẠI...',
-
     loading_match: 'Khách đang vào chỗ...',
     guest_word: 'KHÁCH',
     in_pool_word: 'TRONG',
@@ -35,11 +32,9 @@ const FALLBACK_I18N = {
     dance_social: 'XÃ GIAO',
     dance_private: 'RIÊNG TƯ',
     masked_word: 'GIẤU MẶT',
-
     debug_title: '🛠️ KIỂM LỖI',
     btn_close: '← QUAY VỀ',
     btn_clear_pt: 'XÓA PLAYTIMES',
-
     settings_title: '⚙ TÙY CHỈNH',
     opt_music: 'NHẠC',
     opt_sfx: 'TIẾNG',
@@ -47,10 +42,8 @@ const FALLBACK_I18N = {
     opt_lang: 'NGÔN NGỮ',
     state_on: 'BẬT',
     state_off: 'TẮT',
-
     tip_random: 'Chọn nhân vật hoàn toàn ngẫu nhiên.',
     tip_explore: 'Ưu tiên chọn các nhân vật mới.',
-
     err_pool_short: 'Nhóm chỉ có {pool} lá, cần {guests} Khách cho {players} người chơi.',
     err_no_deck: 'Không soạn được dàn Khách hợp lệ với nhóm hiện tại.',
     err_data_not_ready: 'Dữ liệu nhân vật đang tải...'
@@ -59,11 +52,9 @@ const FALLBACK_I18N = {
     app_title: 'Masquerade Randomizer',
     sw_error: '⚠️ SW error',
     data_error: '❌ Lỗi tải dữ liệu',
-
     mode_random: 'RANDOM',
     mode_explore: 'EXPLORE',
     debug_btn: 'DEBUG',
-
     set_dracula: 'DRACULA',
     set_mummy: 'MUMMY',
     btn_reset: 'RESET',
@@ -73,7 +64,6 @@ const FALLBACK_I18N = {
     btn_custom: 'CUSTOM',
     btn_new_match: 'NEW GAME!',
     btn_reroll: 'DRAFT AGAIN...',
-
     loading_match: 'The Guests are coming...',
     guest_word: 'GUESTS',
     in_pool_word: 'IN',
@@ -83,11 +73,9 @@ const FALLBACK_I18N = {
     dance_social: 'SOCIAL',
     dance_private: 'PRIVATE',
     masked_word: 'HIDE FACE',
-
     debug_title: '🛠️ DEBUG',
     btn_close: '← BACK',
     btn_clear_pt: 'CLEAR PLAYTIMES',
-
     settings_title: '⚙ SETTINGS',
     opt_music: 'MUSIC',
     opt_sfx: 'SOUND',
@@ -95,10 +83,8 @@ const FALLBACK_I18N = {
     opt_lang: 'LANGUAGE',
     state_on: 'ON',
     state_off: 'OFF',
-
     tip_random: 'Randomly select characters.',
     tip_explore: 'Tends to pick newer characters.',
-
     err_pool_short: 'A {pool}-card pool is insufficient to draft {guests} Guests for {players} Players.',
     err_no_deck: 'The current pool fails to meet any Rule of drafting.',
     err_data_not_ready: 'Character data is still loading...'
@@ -118,7 +104,6 @@ function shuffle(arr) {
   return copy;
 }
 
-// 4: 6 | 5-6: 7 | 7: 8 | 8: 9
 function guestCountForPlayers(playerCount) {
   const p = Math.max(4, Math.min(8, Number(playerCount) || 7));
   if (p === 4) return 6;
@@ -755,3 +740,5 @@ async function init() {
     console.error(err);
   }
 }
+
+init();

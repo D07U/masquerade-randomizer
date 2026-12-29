@@ -1,4 +1,4 @@
-const CACHE_NAME = 'masquerade-netfirst-v6';
+const CACHE_NAME = 'masquerade-netfirst-v7';
 const ASSETS = [
   './',
   './index.html',
