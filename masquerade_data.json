@@ -1,9 +1,8 @@
 {
   "meta": {
     "series": "Masquerade",
-    "version": "3.0-single-mirror",
-    "promo_dracula_tag": "promo_dracula",
-    "notes": "Single source of truth. Magic Mirror kept as notm_mirror (set: mummy, tier: advance, tags: ['promo_dracula'])."
+    "version": "3.1-mummy-mirror",
+    "notes": "Single source of truth. Magic Mirror belongs strictly to mummy (tier: advance)."
   },
   "characters": [
     {
@@ -171,9 +170,7 @@
       "name": "Magic Mirror",
       "set": "mummy",
       "tier": "advance",
-      "tags": [
-        "promo_dracula"
-      ]
+      "tags": []
     },
     {
       "id": "notm_mum_male",

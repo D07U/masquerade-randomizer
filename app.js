@@ -8,100 +8,100 @@ const MIRROR_ID = 'notm_mirror';
 
 const FALLBACK_I18N = {
   vi: {
-  app_title: 'Bộ Soạn Thẻ - Dạ Vũ',
-  sw_error: '⚠️ SW error',
-  data_error: '❌ Lỗi tải dữ liệu',
+    app_title: 'Bộ Soạn Thẻ - Dạ Vũ',
+    sw_error: '⚠️ SW error',
+    data_error: '❌ Lỗi tải dữ liệu',
 
-  mode_random: 'NGẪU NHIÊN',
-  mode_explore: 'KHÁM PHÁ',
-  debug_btn: 'KIỂM LỖI',
+    mode_random: 'NGẪU NHIÊN',
+    mode_explore: 'KHÁM PHÁ',
+    debug_btn: 'KIỂM LỖI',
 
-  set_dracula: 'BÁ TƯỚC',
-  set_mummy: 'XÁC ƯỚP',
-  btn_reset: 'BỎ CHỌN',
-  tier_basic: 'CƠ BẢN',
-  tier_advance: 'NÂNG CAO',
-  tier_promo: 'QUẢNG BÁ',
-  btn_custom: 'PHÁ CÁCH',
-  btn_new_match: 'VÁN MỚI!',
-  btn_reroll: 'TUYỂN LẠI...',
+    set_dracula: 'BÁ TƯỚC',
+    set_mummy: 'XÁC ƯỚP',
+    btn_reset: 'BỎ CHỌN',
+    tier_basic: 'CƠ BẢN',
+    tier_advance: 'NÂNG CAO',
+    tier_promo: 'QUẢNG BÁ',
+    btn_custom: 'PHÁ CÁCH',
+    btn_new_match: 'VÁN MỚI!',
+    btn_reroll: 'TUYỂN LẠI...',
 
-  loading_match: 'Khách đang vào chỗ...',
-  guest_word: 'KHÁCH',
-  in_pool_word: 'TRONG',
-  char_word: 'NHÂN VẬT',
-  players_word: 'NGƯỜI',
-  dance_word: 'KHIÊU VŨ',
-  dance_social: 'XÃ GIAO',
-  dance_private: 'RIÊNG TƯ',
-  masked_word: 'GIẤU MẶT',
+    loading_match: 'Khách đang vào chỗ...',
+    guest_word: 'KHÁCH',
+    in_pool_word: 'TRONG',
+    char_word: 'NHÂN VẬT',
+    players_word: 'NGƯỜI',
+    dance_word: 'KHIÊU VŨ',
+    dance_social: 'XÃ GIAO',
+    dance_private: 'RIÊNG TƯ',
+    masked_word: 'GIẤU MẶT',
 
-  debug_title: '🛠️ KIỂM LỖI',
-  btn_close: '← QUAY VỀ',
-  btn_clear_pt: 'XÓA PLAYTIMES',
+    debug_title: '🛠️ KIỂM LỖI',
+    btn_close: '← QUAY VỀ',
+    btn_clear_pt: 'XÓA PLAYTIMES',
 
-  settings_title: '⚙ TÙY CHỈNH',
-  opt_music: 'NHẠC',
-  opt_sfx: 'TIẾNG',
-  opt_tips: 'NHẮC NHỞ',
-  opt_lang: 'NGÔN NGỮ',
-  state_on: 'BẬT',
-  state_off: 'TẮT',
+    settings_title: '⚙ TÙY CHỈNH',
+    opt_music: 'NHẠC',
+    opt_sfx: 'TIẾNG',
+    opt_tips: 'NHẮC NHỞ',
+    opt_lang: 'NGÔN NGỮ',
+    state_on: 'BẬT',
+    state_off: 'TẮT',
 
-  tip_random: 'Chọn nhân vật hoàn toàn ngẫu nhiên.',
-  tip_explore: 'Ưu tiên chọn các nhân vật mới.',
+    tip_random: 'Chọn nhân vật hoàn toàn ngẫu nhiên.',
+    tip_explore: 'Ưu tiên chọn các nhân vật mới.',
 
-  err_pool_short: 'Nhóm chỉ có {pool} lá, cần {guests} Khách cho {players} người chơi.',
-  err_no_deck: 'Không soạn được dàn Khách hợp lệ với nhóm hiện tại.',
-  err_data_not_ready: 'Dữ liệu nhân vật đang tải...'
+    err_pool_short: 'Nhóm chỉ có {pool} lá, cần {guests} Khách cho {players} người chơi.',
+    err_no_deck: 'Không soạn được dàn Khách hợp lệ với nhóm hiện tại.',
+    err_data_not_ready: 'Dữ liệu nhân vật đang tải...'
   },
   en: {
-  app_title: 'Masquerade Randomizer',
-  sw_error: '⚠️ SW error',
-  data_error: '❌ Lỗi tải dữ liệu',
+    app_title: 'Masquerade Randomizer',
+    sw_error: '⚠️ SW error',
+    data_error: '❌ Lỗi tải dữ liệu',
 
-  mode_random: 'RANDOM',
-  mode_explore: 'EXPLORE',
-  debug_btn: 'DEBUG',
+    mode_random: 'RANDOM',
+    mode_explore: 'EXPLORE',
+    debug_btn: 'DEBUG',
 
-  set_dracula: 'DRACULA',
-  set_mummy: 'MUMMY',
-  btn_reset: 'RESET',
-  tier_basic: 'BASIC',
-  tier_advance: 'ADVANCE',
-  tier_promo: 'PROMO',
-  btn_custom: 'CUSTOM',
-  btn_new_match: 'NEW GAME!',
-  btn_reroll: 'DRAFT AGAIN...',
+    set_dracula: 'DRACULA',
+    set_mummy: 'MUMMY',
+    btn_reset: 'RESET',
+    tier_basic: 'BASIC',
+    tier_advance: 'ADVANCE',
+    tier_promo: 'PROMO',
+    btn_custom: 'CUSTOM',
+    btn_new_match: 'NEW GAME!',
+    btn_reroll: 'DRAFT AGAIN...',
 
-  loading_match: 'The Guests are coming...',
-  guest_word: 'GUESTS',
-  in_pool_word: 'IN',
-  char_word: 'CHARACTERS',
-  players_word: 'PLAYERS',
-  dance_word: 'DANCE',
-  dance_social: 'SOCIAL',
-  dance_private: 'PRIVATE',
-  masked_word: 'HIDE FACE',
+    loading_match: 'The Guests are coming...',
+    guest_word: 'GUESTS',
+    in_pool_word: 'IN',
+    char_word: 'CHARACTERS',
+    players_word: 'PLAYERS',
+    dance_word: 'DANCE',
+    dance_social: 'SOCIAL',
+    dance_private: 'PRIVATE',
+    masked_word: 'HIDE FACE',
 
-  debug_title: '🛠️ DEBUG',
-  btn_close: '← BACK',
-  btn_clear_pt: 'CLEAR PLAYTIMES',
+    debug_title: '🛠️ DEBUG',
+    btn_close: '← BACK',
+    btn_clear_pt: 'CLEAR PLAYTIMES',
 
-  settings_title: '⚙ SETTINGS',
-  opt_music: 'MUSIC',
-  opt_sfx: 'SOUND',
-  opt_tips: 'TIPS',
-  opt_lang: 'LANGUAGE',
-  state_on: 'ON',
-  state_off: 'OFF',
+    settings_title: '⚙ SETTINGS',
+    opt_music: 'MUSIC',
+    opt_sfx: 'SOUND',
+    opt_tips: 'TIPS',
+    opt_lang: 'LANGUAGE',
+    state_on: 'ON',
+    state_off: 'OFF',
 
-  tip_random: 'Randomly select characters.',
-  tip_explore: 'Tends to pick newer characters.',
+    tip_random: 'Randomly select characters.',
+    tip_explore: 'Tends to pick newer characters.',
 
-  err_pool_short: 'A {pool}-card pool is insufficient to draft {guests} Guests for {players} Players.',
-  err_no_deck: 'The current pool fails to meet any Rule of drafting.',
-  err_data_not_ready: 'Character data is still loading...'
+    err_pool_short: 'A {pool}-card pool is insufficient to draft {guests} Guests for {players} Players.',
+    err_no_deck: 'The current pool fails to meet any Rule of drafting.',
+    err_data_not_ready: 'Character data is still loading...'
   }
 };
 
@@ -350,29 +350,22 @@ function showScene(id) {
   if (id === 'scene-debug') renderDebugScene();
 }
 
-function isPromoDracula(char) {
-  return (char.set === 'dracula' && char.tier === 'promo') || Boolean(char.tags?.includes('promo_dracula'));
-}
-
 function getFilterGroupIds(key) {
   const chars = state.orderedChars;
-  if (key === 'set:dracula') {
-    return chars.filter((c) => c.set === 'dracula' || isPromoDracula(c)).map((c) => c.id);
-  }
+  if (key === 'set:dracula') return chars.filter((c) => c.set === 'dracula').map((c) => c.id);
   if (key === 'set:mummy') return chars.filter((c) => c.set === 'mummy').map((c) => c.id);
   if (key === 'dracula:base') return chars.filter((c) => c.set === 'dracula' && c.tier === 'base').map((c) => c.id);
   if (key === 'dracula:advance') return chars.filter((c) => c.set === 'dracula' && c.tier === 'advance').map((c) => c.id);
-  if (key === 'dracula:promo') return chars.filter((c) => isPromoDracula(c)).map((c) => c.id);
+  if (key === 'dracula:promo') return chars.filter((c) => c.set === 'dracula' && c.tier === 'promo').map((c) => c.id);
   if (key === 'mummy:base') return chars.filter((c) => c.set === 'mummy' && c.tier === 'base').map((c) => c.id);
   if (key === 'mummy:advance') return chars.filter((c) => c.set === 'mummy' && c.tier === 'advance').map((c) => c.id);
   if (key === 'mummy:promo') return chars.filter((c) => c.set === 'mummy' && c.tier === 'promo').map((c) => c.id);
   if (key === 'tier:base') return chars.filter((c) => c.tier === 'base').map((c) => c.id);
   if (key === 'tier:advance') return chars.filter((c) => c.tier === 'advance').map((c) => c.id);
-  if (key === 'tier:promo') return chars.filter((c) => c.tier === 'promo' || isPromoDracula(c)).map((c) => c.id);
+  if (key === 'tier:promo') return chars.filter((c) => c.tier === 'promo').map((c) => c.id);
   return [];
 }
 
-// AND-logic: nhóm sáng khi mọi thẻ trong nhóm đều có trong selectedIds
 function isGroupLit(key) {
   const groupIds = getFilterGroupIds(key);
   if (!groupIds.length) return false;
@@ -628,17 +621,17 @@ function bindEvents() {
     btn.classList.add('tap-fx');
   });
 
-document.addEventListener('contextmenu', (e) => {
-  if (e.target.closest('.app')) {
-    e.preventDefault();
-  }
-});
+  document.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('.app')) {
+      e.preventDefault();
+    }
+  });
 
-document.addEventListener('dragstart', (e) => {
-  if (e.target.closest('.app img, .char-tile, .match-card, .brand-logo')) {
-    e.preventDefault();
-  }
-});
+  document.addEventListener('dragstart', (e) => {
+    if (e.target.closest('.app img, .char-tile, .match-card, .brand-logo')) {
+      e.preventDefault();
+    }
+  });
 
   document.querySelectorAll('.bin-btn[data-filter]').forEach((btn) => {
     btn.addEventListener('click', () => toggleFilterButton(btn.dataset.filter));
@@ -762,5 +755,3 @@ async function init() {
     console.error(err);
   }
 }
-
-init();

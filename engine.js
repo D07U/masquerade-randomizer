@@ -19,25 +19,14 @@ export async function loadMasqueradeData(url = './masquerade_data.json') {
 
 export function isCharacterInPool(char, {
   sets = ['dracula', 'mummy'],
-  tiers = ['base', 'advance', 'promo'],
-  includePromoDracula = true
+  tiers = ['base', 'advance', 'promo']
 } = {}) {
-  const tags = char.tags || [];
-  const matchNormalSetTier = sets.includes(char.set) && tiers.includes(char.tier);
-
-  const matchPromoDracula =
-    includePromoDracula &&
-    sets.includes('dracula') &&
-    tiers.includes('promo') &&
-    tags.includes('promo_dracula');
-
-  return matchNormalSetTier || matchPromoDracula;
+  return sets.includes(char.set) && tiers.includes(char.tier);
 }
 
 export function buildPoolConfig(data, {
   sets = ['dracula', 'mummy'],
   tiers = ['base', 'advance', 'promo'],
-  includePromoDracula = true,
   pickedIds = [],
   bannedIds = []
 } = {}) {
@@ -46,7 +35,7 @@ export function buildPoolConfig(data, {
 
   const poolSet = new Set(
     data.characters
-      .filter((c) => isCharacterInPool(c, { sets, tiers, includePromoDracula }))
+      .filter((c) => isCharacterInPool(c, { sets, tiers }))
       .map((c) => c.id)
   );
 
@@ -103,7 +92,7 @@ export function inspectSelectionWarnings(data, { allowedPoolIds, lockedIds = [],
   if (needsThreeMasked) {
     const maskedInPool = allowedPoolIds.filter((id) => byId.get(id)?.tags?.includes('masked')).length;
     if (maskedInPool < 3) {
-      warnings.push(`Pool hiện tại chỉ có ${maskedInPool} lá masked, không đủ ngưỡng >= 3 cho Pick đã chọn.`);
+      warnings.push(`Pool hiện tại chỉ có ${maskedInPool} nhân vật Giấu mặt, không đủ ngưỡng >= 3 cho Pick đã chọn.`);
     }
   }
 
